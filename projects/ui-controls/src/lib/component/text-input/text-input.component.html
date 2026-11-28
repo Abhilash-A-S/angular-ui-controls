@@ -24,7 +24,7 @@
       [onlyAlphabets]="onlyAlphabets"
       (ngModelChange)="commitValue(); modelValueChange($event)"
       (input)="inputChange($event)"
-      [attr.maxlength]="maxLength > 0 ? maxLength : wordsLimit > 0 ? wordsLimit : null"
+      [attr.maxlength]="maxLength > 0 ? maxLength : null"
       aria-required="true"
       (focus)="focusChange($event)"
       (blur)="blurChange($event)"

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -28,6 +29,7 @@ import { NgControl } from '@angular/forms';
   imports: [FormsModule, CKEditorModule],
   templateUrl: './rich-text-editor.component.html',
   styleUrl: './rich-text-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RichTextEditorComponent extends BaseControlValueAccessor<string> implements OnInit {
   /** Controls editor rendering (used for language reload) */
@@ -70,10 +72,9 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type string
    */
-  @Input()
   get modelValue(): string {
     return this.value || '';
   }
@@ -97,39 +98,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
   @Input() editorType: string | number = '';
 
   /**
-   * Enables or disables resize option
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() resize: boolean = false;
-
-  /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
-
-  /**
-   * Label text or translation key displayed for this control.
-   * @default ''
-   * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() label: string = '';
-
-  /**
-   * Displays validation error state
-   * @deprecated Use errorMessage.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() error: boolean = false;
-
-  /**
    * Error message or translation key displayed when validation fails.
    * @default ''
    * @type string
@@ -143,14 +111,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() required: boolean = false;
-
-  /**
-   * Consumer-defined field identifier included in event metadata. Existing event payload key names are preserved.
-   * @type string | number
-   * @renamedFrom textFieldName
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() fieldName!: string | number;
 
   /**
    * Hint text or translation key displayed while the control is empty.
@@ -260,11 +220,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    *
    * @returns void
    */
-  /** @deprecated Use configureToolbar. */
-  CheckRemoveToolList(): void {
-    this.configureToolbar();
-  }
-
   configureToolbar(): void {
     this.editorConfig.toolbar.items = this.editorConfig.toolbar.items.filter(
       (toolbar: string) => !this.hiddenToolbarItems.includes(toolbar),

@@ -1,6 +1,7 @@
 import {
   AfterViewChecked,
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   EventEmitter,
@@ -14,26 +15,40 @@ import {
   ChangeDetectorRef,
   viewChild,
 } from '@angular/core';
-import { NgModel } from '@angular/forms';
-import { TranslateService } from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl, NgModel } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LibraryCommonService } from '../../services/library-common.service';
 import { Subject, takeUntil } from 'rxjs';
 import { Language } from '../../models/language-model';
 import { AutocompleteModel } from './model/autocomplete-model';
-import { MaterialModule } from '../../material.module';
 import { UiUtilitiesModule } from '../../utilities';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 export const AUTOCOMPLETE_MODEL = { value: '', fieldId: '', fieldName: '' };
 @Component({
   selector: 'ui-autocomplete',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule, ScrollingModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatAutocompleteModule,
+    MatSelectModule,
+    TranslateModule,
+    UiUtilitiesModule,
+    ScrollingModule,
+  ],
   templateUrl: './autocomplete.component.html',
   styleUrl: './autocomplete.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AutocompleteComponent
   extends BaseControlValueAccessor<any>
@@ -93,14 +108,6 @@ export class AutocompleteComponent
    * @type number
    */
   @Input() maxLength: number = 0;
-
-  /**
-   * Legacy character-limit input bound to maxlength (not a word counter). Retained separately from maxLength; existing precedence is unchanged.
-   * @deprecated Use maxLength.
-   * @default 0
-   * @type number
-   */
-  @Input() wordsLimit: number = 0;
 
   /**
    * Property name read from an option object to obtain its visible label.
@@ -200,12 +207,6 @@ export class AutocompleteComponent
       }
     }
   }
-
-  /**
-   * Flag to indicate validation error state (used with reactive forms)
-   * @default false
-   */
-  @Input() error = false;
 
   /**
    * Consumer-defined field identifier included in event metadata. Existing event payload key names are preserved.
@@ -311,6 +312,7 @@ export class AutocompleteComponent
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((changedlanguage: Language) => {
         this.translate.setDefaultLang(changedlanguage.value);
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -332,8 +334,9 @@ export class AutocompleteComponent
    *
    * @param changeEvent - DOM input event
    */
-  searchTextChanges(changeEvent: any) {
-    this.searchText = changeEvent?.target?.value ?? '';
+  searchTextChanges(changeEvent: Event) {
+    const target = changeEvent.target as HTMLInputElement | null;
+    this.searchText = target?.value ?? '';
     if (!this.searchText) {
       this.autocompleteModel.value = '';
       this.onSelectionChange();

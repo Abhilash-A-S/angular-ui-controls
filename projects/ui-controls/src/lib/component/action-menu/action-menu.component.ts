@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
   Output,
@@ -18,6 +19,7 @@ import { MenuItem } from '../../utilities';
   templateUrl: './action-menu.component.html',
   styleUrls: ['./action-menu.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActionMenuComponent {
   /**

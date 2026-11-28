@@ -1,5 +1,6 @@
 import {
   booleanAttribute,
+  ChangeDetectionStrategy,
   Component,
   HostListener,
   EventEmitter,
@@ -8,9 +9,18 @@ import {
   Output,
   Self,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgControl, FormsModule, ControlValueAccessor } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { UiIconsService } from '../../services/ui-icons.service';
 import {
   SearchInputModelChangeEvent,
   SearchInputInputEvent,
@@ -23,7 +33,6 @@ import {
   SearchInputInfo,
 } from '../search-input/search-input.interface';
 import { UiUtilitiesModule } from '../../utilities';
-import { MaterialModule } from '../../material.module';
 
 export interface SearchFilterValue {
   searchVal: string;
@@ -33,11 +42,24 @@ export interface SearchFilterValue {
 @Component({
   selector: 'ui-search-filter',
   standalone: true,
-  imports: [CommonModule, MaterialModule, UiUtilitiesModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './search-filter.component.html',
   styleUrl: './search-filter.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchFilterComponent implements ControlValueAccessor {
+  private readonly _icons = inject(UiIconsService);
   /**
    * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
    * @default false
@@ -86,14 +108,6 @@ export class SearchFilterComponent implements ControlValueAccessor {
   }
 
   /**
-   * Tooltip text displayed on hover
-   * @default ''
-   * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() tooltip: string = '';
-
-  /**
    * Label displayed above the input field
    * @default ''
    * @type string
@@ -106,13 +120,6 @@ export class SearchFilterComponent implements ControlValueAccessor {
    * @type string
    */
   @Input() searchSelectLabel: string = '';
-
-  /**
-   * Legacy character-limit input bound to maxlength (not a word counter). Retained separately from maxLength; existing precedence is unchanged.
-   * @default 0
-   * @type number
-   */
-  @Input() wordsLimit: number = 0;
 
   protected _disabled: boolean = false;
 
@@ -534,7 +541,7 @@ export class SearchFilterComponent implements ControlValueAccessor {
   }
 
   /** Emits dropdown selection change event */
-  public handleSelectionChange(event: any): void {
+  public handleSelectionChange(event: unknown): void {
     this.selectionChange.emit({
       ...this.fieldInfo(),
       selectionChange: event,
@@ -566,12 +573,12 @@ export class SearchFilterComponent implements ControlValueAccessor {
   }
 
   /** Emits when a dropdown option selection changes */
-  public optionSelectionChange(event: any, option: any): void {
+  public optionSelectionChange(event: unknown, option: unknown): void {
     this.optionSelectionChanged.emit({ event, option });
   }
 
   /** Emits when a dropdown option is clicked */
-  public optionClick(option: any): void {
+  public optionClick(option: unknown): void {
     this.optionClicked.emit({ activeOption: option });
   }
 

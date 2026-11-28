@@ -7,9 +7,16 @@ import {
   Output,
   Optional,
   Self,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MaterialModule } from '../../material.module';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { TranslateModule } from '@ngx-translate/core';
+import { UiIconsService } from '../../services/ui-icons.service';
 import {
   PasswordInputModelChangeEvent,
   PasswordInputInputEvent,
@@ -22,17 +29,26 @@ import {
 } from './password-input.interface';
 import { UiUtilitiesModule } from '../../utilities';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-password-input',
   standalone: true,
-  imports: [CommonModule, MaterialModule, UiUtilitiesModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './password-input.component.html',
   styleUrl: './password-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasswordInputComponent extends BaseControlValueAccessor<string> {
+  private readonly _icons = inject(UiIconsService);
   /**
    * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
    * @default false
@@ -66,9 +82,8 @@ export class PasswordInputComponent extends BaseControlValueAccessor<string> {
   @Input() label: string = '';
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input()
   get modelValue(): any {
     return this.value;
   }

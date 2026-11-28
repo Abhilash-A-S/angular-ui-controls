@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ChangeDetectorRef,
   EventEmitter,
@@ -7,7 +8,11 @@ import {
   Optional,
   Self,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { TranslateModule } from '@ngx-translate/core';
 import { UiUtilitiesModule } from '../../utilities';
 import {
   NumberInputModelChangeEvent,
@@ -20,14 +25,21 @@ import {
   NumberInputFieldInfo,
 } from './number-input.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-number-input',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './number-input.component.html',
   styleUrl: './number-input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NumberInputComponent extends BaseControlValueAccessor<number> {
   /**
@@ -56,14 +68,6 @@ export class NumberInputComponent extends BaseControlValueAccessor<number> {
   }
 
   /**
-   * Tooltip text displayed on hover
-   * @default ''
-   * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() tooltip: string = '';
-
-  /**
    * Label text or translation key displayed for this control.
    * @default ''
    * @type string
@@ -71,10 +75,9 @@ export class NumberInputComponent extends BaseControlValueAccessor<number> {
   @Input() label: string = '';
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type number
    */
-  @Input()
   get modelValue(): number {
     return this.value as number;
   }

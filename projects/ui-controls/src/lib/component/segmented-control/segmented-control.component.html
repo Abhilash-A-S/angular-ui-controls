@@ -6,10 +6,10 @@
         #btn
         type="button"
         class="ui-tab-btn"
-        [class.active]="currentValue === option.value"
+        [class.active]="value === option.value"
         (click)="select(option.value)"
-        [disabled]="disabled || option.disabled || option.disable"
-        [attr.aria-pressed]="currentValue === option.value"
+        [disabled]="disabled || option.disabled"
+        [attr.aria-pressed]="value === option.value"
       >
         {{ option.label }}
       </button>

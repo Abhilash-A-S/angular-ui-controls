@@ -11,7 +11,7 @@ import {
   SearchableSelectComponent,
   DatePickerComponent,
   TextAreaComponent,
-} from '@abhilash-as/angular-ui-controls';
+} from 'angular-ui-controls';
 @Component({
   selector: 'demo-root',
   standalone: true,

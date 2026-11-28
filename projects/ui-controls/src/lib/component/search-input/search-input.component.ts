@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -6,10 +7,16 @@ import {
   Optional,
   Self,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MaterialModule } from '../../material.module';
-import { NgControl } from '@angular/forms';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { UiIconsService } from '../../services/ui-icons.service';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
 import {
   SearchInputBlurEvent,
@@ -27,11 +34,22 @@ import { UiUtilitiesModule } from '../../utilities';
 @Component({
   selector: 'ui-search-input',
   standalone: true,
-  imports: [CommonModule, MaterialModule, UiUtilitiesModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatTooltipModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './search-input.component.html',
   styleUrl: './search-input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchInputComponent extends BaseControlValueAccessor<any> {
+  private readonly _icons = inject(UiIconsService);
   /**
    * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
    * @default false
@@ -58,14 +76,6 @@ export class SearchInputComponent extends BaseControlValueAccessor<any> {
   }
 
   /**
-   * Tooltip text displayed on hover
-   * @default ''
-   * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() tooltip: string = '';
-
-  /**
    * Label text or translation key displayed for this control.
    * @default ''
    * @type string
@@ -73,16 +83,8 @@ export class SearchInputComponent extends BaseControlValueAccessor<any> {
   @Input() label: string = '';
 
   /**
-   * Legacy character-limit input bound to maxlength (not a word counter). Retained separately from maxLength; existing precedence is unchanged.
-   * @default 0
-   * @type number
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input() wordsLimit: number = 0;
-
-  /**
-   * Direct binding to the component model, backed by its existing value accessor.
-   */
-  @Input()
   get modelValue(): any {
     return this.value;
   }

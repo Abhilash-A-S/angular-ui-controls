@@ -11,7 +11,7 @@
     "skipLibCheck": true,
     "strict": true,
     "lib": ["ES2022", "DOM"],
-    "paths": { "@abhilash-as/angular-ui-controls": ["dist/ui-controls"] }
+    "paths": { "angular-ui-controls": ["dist/ui-controls"] }
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

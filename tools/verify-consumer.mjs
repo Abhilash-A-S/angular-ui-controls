@@ -14,7 +14,10 @@ import { tmpdir } from 'node:os';
 const root = process.cwd();
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const packed = JSON.parse(
-  execFileSync(npm, ['pack', './dist/ui-controls', '--json'], { encoding: 'utf8' }),
+  execFileSync(npm, ['pack', './dist/ui-controls', '--json'], {
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  }),
 )[0];
 const consumer = mkdtempSync(join(tmpdir(), 'ui-controls-consumer-'));
 try {
@@ -34,12 +37,12 @@ try {
       '--no-audit',
       '--no-fund',
     ],
-    { cwd: consumer, stdio: 'inherit' },
+    { cwd: consumer, stdio: 'inherit', shell: process.platform === 'win32' },
   );
   // Reuse the workspace's already-installed Angular peer dependencies, not its library build.
   for (const name of readdirSync(join(root, 'node_modules'))) {
     if (name.startsWith('.')) continue;
-    if (name === '@abhilash-as' || name === 'tslib') continue;
+    if (name === 'angular-ui-controls' || name === 'tslib') continue;
     symlinkSync(join(root, 'node_modules', name), join(consumer, 'node_modules', name), 'junction');
   }
   cpSync(join(root, 'projects/demo'), join(consumer, 'projects/demo'), { recursive: true });

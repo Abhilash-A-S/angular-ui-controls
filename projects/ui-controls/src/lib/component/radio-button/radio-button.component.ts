@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -7,7 +8,11 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatRadioModule } from '@angular/material/radio';
+import { TranslateModule } from '@ngx-translate/core';
 import {
   RadioButtonFieldInfo,
   RadioButtonInputEvent,
@@ -15,14 +20,14 @@ import {
   RadioButtonOption,
 } from './radio-button.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-radio-group, ui-radio-button',
   standalone: true,
-  imports: [MaterialModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatRadioModule, TranslateModule],
   templateUrl: './radio-button.component.html',
   styleUrl: './radio-button.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioButtonComponent extends BaseControlValueAccessor<any> {
   /** HTML id attribute for the radio button group */
@@ -121,9 +126,8 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input()
   get modelValue(): any {
     return this.inputModelValue;
   }

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -10,9 +11,12 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { MentionConfig } from 'angular-mentions';
-import { TranslateService } from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MentionConfig, MentionModule } from 'angular-mentions';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 import {
   AbbreviationEntry,
@@ -23,15 +27,25 @@ import {
 import { PreventClipboardDirective } from '../../directive/prevent-clipboard.directive';
 import { Language } from '../../models/language-model';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 import { TextFieldModule } from '@angular/cdk/text-field';
 
 @Component({
   selector: 'ui-text-area',
   standalone: true,
-  imports: [MaterialModule, PreventClipboardDirective, UiUtilitiesModule, TextFieldModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslateModule,
+    MentionModule,
+    PreventClipboardDirective,
+    UiUtilitiesModule,
+    TextFieldModule,
+  ],
   templateUrl: './text-area.component.html',
   styleUrl: './text-area.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TextAreaComponent extends BaseControlValueAccessor<any> implements OnInit {
   container!: ViewContainerRef;
@@ -119,23 +133,14 @@ export class TextAreaComponent extends BaseControlValueAccessor<any> implements 
   @Input() showCharacterCount: boolean = true;
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input()
   get modelValue(): any {
     return this.value;
   }
   set modelValue(val: any) {
     this.value = val;
   }
-
-  /**
-   * Shows validation error state
-   * @deprecated Use errorMessage.
-   * @default false
-   * @type boolean
-   */
-  @Input() error: boolean = false;
 
   /**
    * Error message or translation key displayed when validation fails.
@@ -165,12 +170,6 @@ export class TextAreaComponent extends BaseControlValueAccessor<any> implements 
    * @renamedFrom textFieldName
    */
   @Input() fieldName: string | number | undefined;
-
-  /**
-   * Label used in expandable dialog
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() templateLabel: any;
 
   /**
    * Hint text or translation key displayed while the control is empty.
@@ -374,8 +373,9 @@ export class TextAreaComponent extends BaseControlValueAccessor<any> implements 
    * @param e - Keyboard or input event
    * @returns void
    */
-  public changeTextareaValue(e: any) {
-    this.modelValue = e.target.value;
+  public changeTextareaValue(e: Event) {
+    const target = e.target as HTMLTextAreaElement | null;
+    this.modelValue = target?.value ?? '';
 
     this.inputChanged.emit({
       ...this.fieldInfo(),

@@ -9,7 +9,6 @@
   ],
   "projects/ui-controls/src/lib/component/advanced-select/advanced-select.component.ts": [
     "AdvancedSelectComponent.Input.itemSize",
-    "AdvancedSelectComponent.Input.preventCopyPasteCut",
     "AdvancedSelectComponent.Input.inputId",
     "AdvancedSelectComponent.Input.label",
     "AdvancedSelectComponent.Input.showSearch",
@@ -19,7 +18,6 @@
     "AdvancedSelectComponent.Input.selectPlaceholder",
     "AdvancedSelectComponent.Input.searchPlaceholder",
     "AdvancedSelectComponent.Input.readonly",
-    "AdvancedSelectComponent.Input.isMultiSelect",
     "AdvancedSelectComponent.Input.showToggleAllCheckbox",
     "AdvancedSelectComponent.Input.noEntriesFoundLabel",
     "AdvancedSelectComponent.Input.toggleAllCheckboxTooltipMessage",
@@ -36,13 +34,11 @@
     "AdvancedSelectComponent.Input.enableSorting",
     "AdvancedSelectComponent.Input.sortAscending",
     "AdvancedSelectComponent.Input.sortKey",
-    "AdvancedSelectComponent.Input.isMultiOptions",
     "AdvancedSelectComponent.Input.showClearIcon",
     "AdvancedSelectComponent.Input.displayFields",
     "AdvancedSelectComponent.Input.layoutMode",
     "AdvancedSelectComponent.Input.serverSideSearch",
     "AdvancedSelectComponent.Input.singleLineOption",
-    "AdvancedSelectComponent.Input.modelValue",
     "AdvancedSelectComponent.Input.searchStartsWith",
     "AdvancedSelectComponent.Output.selectAllChange",
     "AdvancedSelectComponent.Output.selectionChange",
@@ -59,7 +55,7 @@
     "AutocompleteComponent.Input.required",
     "AutocompleteComponent.Input.options",
     "AutocompleteComponent.Input.label",
-    "AutocompleteComponent.Input.wordsLimit",
+    "AutocompleteComponent.Input.maxLength",
     "AutocompleteComponent.Input.labelKey",
     "AutocompleteComponent.Input.valueKey",
     "AutocompleteComponent.Input.optionNgClass",
@@ -70,7 +66,6 @@
     "AutocompleteComponent.Input.virtualScrollItemSize",
     "AutocompleteComponent.Input.virtualScrollMaxHeight",
     "AutocompleteComponent.Input.autocompleteModel",
-    "AutocompleteComponent.Input.error",
     "AutocompleteComponent.Input.fieldName",
     "AutocompleteComponent.Input.placeholder",
     "AutocompleteComponent.Output.valueChanged",
@@ -86,7 +81,7 @@
     "BaseControlValueAccessor.Input.disabled",
     "BaseControlValueAccessor.Input.idPrefix",
     "BaseControlValueAccessor.Input.value",
-    "BaseControlValueAccessor.Input.checked"
+    "BaseControlValueAccessor.Output.valueChange"
   ],
   "projects/ui-controls/src/lib/component/checkbox/checkbox.component.ts": [
     "CheckboxComponent.Input.inputId",
@@ -98,15 +93,11 @@
     "CheckboxComponent.Input.indeterminate",
     "CheckboxComponent.Output.clicked",
     "CheckboxComponent.Output.modelChange",
-    "CheckboxComponent.Output.inputChanged",
-    "CheckboxComponent.Input.inputModelValue",
-    "CheckboxComponent.Input.modelValue"
+    "CheckboxComponent.Output.inputChanged"
   ],
   "projects/ui-controls/src/lib/component/date-picker/date-picker.component.ts": [
     "DatePickerComponent.Input.inputId",
-    "DatePickerComponent.Input.preventCopyPasteCut",
     "DatePickerComponent.Input.label",
-    "DatePickerComponent.Input.modelValue",
     "DatePickerComponent.Input.errorMessage",
     "DatePickerComponent.Input.required",
     "DatePickerComponent.Input.fieldName",
@@ -129,7 +120,6 @@
   "projects/ui-controls/src/lib/component/date-range-picker/date-range-picker.component.ts": [
     "DateRangePickerComponent.Input.startInputId",
     "DateRangePickerComponent.Input.endInputId",
-    "DateRangePickerComponent.Input.preventCopyPasteCut",
     "DateRangePickerComponent.Input.label",
     "DateRangePickerComponent.Input.errorMessage",
     "DateRangePickerComponent.Input.required",
@@ -156,10 +146,8 @@
     "DateRangePickerComponent.Output.dateChange"
   ],
   "projects/ui-controls/src/lib/component/date-time-picker/date-time-picker.component.ts": [
-    "DateTimePickerComponent.Input.preventCopyPasteCut",
     "DateTimePickerComponent.Input.label",
     "DateTimePickerComponent.Input.inputId",
-    "DateTimePickerComponent.Input.modelValue",
     "DateTimePickerComponent.Input.errorMessage",
     "DateTimePickerComponent.Input.required",
     "DateTimePickerComponent.Input.fieldName",
@@ -180,7 +168,6 @@
   ],
   "projects/ui-controls/src/lib/component/file-upload/file-upload.component.ts": [
     "FileUploadComponent.Input.inputId",
-    "FileUploadComponent.Input.label",
     "FileUploadComponent.Input.placeholder",
     "FileUploadComponent.Input.errorMessage",
     "FileUploadComponent.Input.required",
@@ -190,14 +177,13 @@
     "FileUploadComponent.Input.showDropZone",
     "FileUploadComponent.Output.fileSelected",
     "FileUploadComponent.Output.cleared",
-    "FileUploadComponent.Output.validationError"
+    "FileUploadComponent.Output.validationError",
+    "FileUploadComponent.Input.multiple"
   ],
   "projects/ui-controls/src/lib/component/number-input/number-input.component.ts": [
     "NumberInputComponent.Input.preventCopyPasteCut",
     "NumberInputComponent.Input.inputId",
-    "NumberInputComponent.Input.tooltip",
     "NumberInputComponent.Input.label",
-    "NumberInputComponent.Input.modelValue",
     "NumberInputComponent.Input.errorMessage",
     "NumberInputComponent.Input.required",
     "NumberInputComponent.Input.fieldName",
@@ -227,7 +213,6 @@
     "PasswordInputComponent.Input.preventCopyPasteCut",
     "PasswordInputComponent.Input.inputId",
     "PasswordInputComponent.Input.label",
-    "PasswordInputComponent.Input.modelValue",
     "PasswordInputComponent.Input.errorMessage",
     "PasswordInputComponent.Input.required",
     "PasswordInputComponent.Input.fieldName",
@@ -243,6 +228,7 @@
     "PasswordInputComponent.Output.enterPressed"
   ],
   "projects/ui-controls/src/lib/component/pdf-viewer/pdf-viewer.component.ts": [
+    "PdfViewerComponent.Input.title",
     "PdfViewerComponent.Input.pdfUrl"
   ],
   "projects/ui-controls/src/lib/component/radio-button/radio-button.component.ts": [
@@ -255,20 +241,16 @@
     "RadioButtonComponent.Input.fieldName",
     "RadioButtonComponent.Input.valueKey",
     "RadioButtonComponent.Output.modelChange",
-    "RadioButtonComponent.Output.inputChanged",
-    "RadioButtonComponent.Input.modelValue"
+    "RadioButtonComponent.Output.inputChanged"
   ],
   "projects/ui-controls/src/lib/component/rich-text-editor/rich-text-editor.component.ts": [
+    "RichTextEditorComponent.Input.licenseKey",
+    "RichTextEditorComponent.Output.editorLoadFailed",
     "RichTextEditorComponent.Input.inputId",
-    "RichTextEditorComponent.Input.modelValue",
     "RichTextEditorComponent.Input.hiddenToolbarItems",
     "RichTextEditorComponent.Input.editorType",
-    "RichTextEditorComponent.Input.resize",
-    "RichTextEditorComponent.Input.preventCopyPasteCut",
-    "RichTextEditorComponent.Input.label",
-    "RichTextEditorComponent.Input.error",
+    "RichTextEditorComponent.Input.errorMessage",
     "RichTextEditorComponent.Input.required",
-    "RichTextEditorComponent.Input.fieldName",
     "RichTextEditorComponent.Input.placeholder",
     "RichTextEditorComponent.Input.readonly",
     "RichTextEditorComponent.Output.modelChange",
@@ -278,10 +260,8 @@
     "SearchFilterComponent.Input.preventCopyPasteCut",
     "SearchFilterComponent.Input.idPrefix",
     "SearchFilterComponent.Input.inputId",
-    "SearchFilterComponent.Input.tooltip",
     "SearchFilterComponent.Input.searchTextLabel",
     "SearchFilterComponent.Input.searchSelectLabel",
-    "SearchFilterComponent.Input.wordsLimit",
     "SearchFilterComponent.Input.disabled",
     "SearchFilterComponent.Input.fieldName",
     "SearchFilterComponent.Input.placeholder",
@@ -312,15 +292,14 @@
     "SearchFilterComponent.Output.panelClosed",
     "SearchFilterComponent.Output.blurred",
     "SearchFilterComponent.Output.optionClicked",
-    "SearchFilterComponent.Output.optionSelectionChanged"
+    "SearchFilterComponent.Output.optionSelectionChanged",
+    "SearchFilterComponent.Input.value",
+    "SearchFilterComponent.Output.valueChange"
   ],
   "projects/ui-controls/src/lib/component/search-input/search-input.component.ts": [
     "SearchInputComponent.Input.preventCopyPasteCut",
     "SearchInputComponent.Input.inputId",
-    "SearchInputComponent.Input.tooltip",
     "SearchInputComponent.Input.label",
-    "SearchInputComponent.Input.wordsLimit",
-    "SearchInputComponent.Input.modelValue",
     "SearchInputComponent.Input.searchDisabled",
     "SearchInputComponent.Input.searchButtonDisabled",
     "SearchInputComponent.Input.fieldName",
@@ -344,7 +323,6 @@
   ],
   "projects/ui-controls/src/lib/component/searchable-select/searchable-select.component.ts": [
     "SearchableSelectComponent.Input.itemSize",
-    "SearchableSelectComponent.Input.preventCopyPasteCut",
     "SearchableSelectComponent.Input.inputId",
     "SearchableSelectComponent.Input.label",
     "SearchableSelectComponent.Input.showSearch",
@@ -354,7 +332,6 @@
     "SearchableSelectComponent.Input.selectPlaceholder",
     "SearchableSelectComponent.Input.searchPlaceholder",
     "SearchableSelectComponent.Input.readonly",
-    "SearchableSelectComponent.Input.isMultiSelect",
     "SearchableSelectComponent.Input.showToggleAllCheckbox",
     "SearchableSelectComponent.Input.noEntriesFoundLabel",
     "SearchableSelectComponent.Input.toggleAllCheckboxTooltipMessage",
@@ -365,7 +342,6 @@
     "SearchableSelectComponent.Input.valueKey",
     "SearchableSelectComponent.Input.hiddenKey",
     "SearchableSelectComponent.Input.serverSideSearch",
-    "SearchableSelectComponent.Input.modelValue",
     "SearchableSelectComponent.Input.searchStartsWith",
     "SearchableSelectComponent.Input.showClearIcon",
     "SearchableSelectComponent.Output.selectAllChange",
@@ -385,7 +361,6 @@
   ],
   "projects/ui-controls/src/lib/component/segmented-control/segmented-control.component.ts": [
     "SegmentedControlComponent.Input.options",
-    "SegmentedControlComponent.Input.currentValue",
     "SegmentedControlComponent.Input.size",
     "SegmentedControlComponent.Output.selectionChange",
     "SegmentedControlComponent.Output.widthCalculated"
@@ -402,12 +377,10 @@
     "SelectionListComponent.Input.valueKey",
     "SelectionListComponent.Input.fieldName",
     "SelectionListComponent.Output.selectionChange",
-    "SelectionListComponent.Output.modelChange",
-    "SelectionListComponent.Input.modelValue"
+    "SelectionListComponent.Output.modelChange"
   ],
   "projects/ui-controls/src/lib/component/slide-toggle/slide-toggle.component.ts": [
     "SlideToggleComponent.Input.inputId",
-    "SlideToggleComponent.Input.inputModelValue",
     "SlideToggleComponent.Input.required",
     "SlideToggleComponent.Input.disableRipple",
     "SlideToggleComponent.Input.color",
@@ -422,6 +395,7 @@
   ],
   "projects/ui-controls/src/lib/component/text-area/text-area.component.ts": [
     "TextAreaComponent.Input.inputId",
+    "TextAreaComponent.Input.showExpandButton",
     "TextAreaComponent.Input.resize",
     "TextAreaComponent.Input.preventCopyPasteCut",
     "TextAreaComponent.Input.minRows",
@@ -430,12 +404,10 @@
     "TextAreaComponent.Input.label",
     "TextAreaComponent.Input.maxLength",
     "TextAreaComponent.Input.showCharacterCount",
-    "TextAreaComponent.Input.modelValue",
-    "TextAreaComponent.Input.error",
+    "TextAreaComponent.Input.errorMessage",
     "TextAreaComponent.Input.required",
     "TextAreaComponent.Input.showRemainingCharacters",
     "TextAreaComponent.Input.fieldName",
-    "TextAreaComponent.Input.templateLabel",
     "TextAreaComponent.Input.placeholder",
     "TextAreaComponent.Input.readonly",
     "TextAreaComponent.Input.mentionsList",
@@ -457,8 +429,6 @@
     "TextInputComponent.Input.inputId",
     "TextInputComponent.Input.tooltip",
     "TextInputComponent.Input.label",
-    "TextInputComponent.Input.wordsLimit",
-    "TextInputComponent.Input.modelValue",
     "TextInputComponent.Input.errorMessage",
     "TextInputComponent.Input.required",
     "TextInputComponent.Input.fieldName",
@@ -490,7 +460,6 @@
     "TimeInputComponent.Input.required",
     "TimeInputComponent.Input.fieldName",
     "TimeInputComponent.Input.readonly",
-    "TimeInputComponent.Input.modelValue",
     "TimeInputComponent.Output.modelChange",
     "TimeInputComponent.Output.inputChanged",
     "TimeInputComponent.Output.focusGained",
@@ -502,7 +471,6 @@
   "projects/ui-controls/src/lib/component/time-picker/time-picker.component.ts": [
     "TimePickerComponent.Input.inputId",
     "TimePickerComponent.Input.label",
-    "TimePickerComponent.Input.modelValue",
     "TimePickerComponent.Input.errorMessage",
     "TimePickerComponent.Input.required",
     "TimePickerComponent.Input.fieldName",
@@ -531,6 +499,7 @@
     "AbbreviationTextareaComponent.Input.disabled",
     "AbbreviationTextareaComponent.Input.required",
     "AbbreviationTextareaComponent.Input.readOnly",
+    "AbbreviationTextareaComponent.Input.readonly",
     "AbbreviationTextareaComponent.Input.maxLength",
     "AbbreviationTextareaComponent.Input.minRows",
     "AbbreviationTextareaComponent.Input.maxRows",
@@ -541,6 +510,7 @@
     "AbbreviationTextareaComponent.Input.restrictedWords",
     "AbbreviationTextareaComponent.Input.mentionConfig",
     "AbbreviationTextareaComponent.Input.assistantFieldId",
+    "AbbreviationTextareaComponent.Output.valueChange",
     "AbbreviationTextareaComponent.Output.controlTextChange",
     "AbbreviationTextareaComponent.Output.focusIn",
     "AbbreviationTextareaComponent.Output.focusOut",

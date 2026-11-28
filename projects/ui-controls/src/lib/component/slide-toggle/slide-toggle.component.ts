@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -7,18 +8,20 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { TranslateModule } from '@ngx-translate/core';
 import { SlideToggleFieldInfo } from './slide-toggle.interface';
-import { NgControl } from '@angular/forms';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
 
 @Component({
   selector: 'ui-slide-toggle',
   standalone: true,
-  imports: [MaterialModule],
+  imports: [CommonModule, FormsModule, MatSlideToggleModule, TranslateModule],
   templateUrl: './slide-toggle.component.html',
   styleUrl: './slide-toggle.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
   /** Unique ID for the slide toggle */
@@ -39,10 +42,9 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
   }
 
   /**
-   * Two-way bound value for the toggle (true/false)
+   * Internal two-way bound value for the toggle (true/false)
    * @type boolean
    */
-  @Input()
   get inputModelValue(): boolean {
     return !!this.value;
   }

@@ -1,6 +1,6 @@
 <div
   [class.expanded]="expandInput"
-  [ngClass]="{ 'required-text': !!error || (!!required && !modelValue) }"
+  [ngClass]="{ 'required-text': !!errorMessage || (!!required && !modelValue) }"
 >
   <mat-form-field appearance="outline">
     @if (label) {

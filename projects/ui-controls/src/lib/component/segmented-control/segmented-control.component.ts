@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
   Output,
@@ -22,8 +23,6 @@ export interface TabOption {
   label: string;
   value: any;
   disabled?: boolean;
-  /** @deprecated Use disabled. */
-  disable?: boolean;
 }
 
 @Component({
@@ -32,6 +31,7 @@ export interface TabOption {
   imports: [CommonModule],
   templateUrl: './segmented-control.component.html',
   styleUrls: ['./segmented-control.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SegmentedControlComponent
   extends BaseControlValueAccessor<any>
@@ -43,17 +43,6 @@ export class SegmentedControlComponent
    * @type TabOption[]
    */
   @Input() options: TabOption[] = [];
-  get currentValue(): any {
-    return this.value;
-  }
-  /**
-   * Selected segment value, backed by the shared form value.
-   * @type any
-   */
-  @Input()
-  set currentValue(val: any) {
-    this.value = val;
-  }
   /**
    * Segmented-control size: md or lg.
    * @default 'md'
@@ -78,7 +67,7 @@ export class SegmentedControlComponent
 
   // Find the index of the currently selected value
   get activeIndex(): number {
-    return this.options.findIndex((opt) => opt.value === this.currentValue);
+    return this.options.findIndex((opt) => opt.value === this.value);
   }
 
   // Calculate the 'left' position by summing widths of previous buttons
@@ -121,12 +110,9 @@ export class SegmentedControlComponent
   }
 
   select(value: any) {
-    if (
-      this.disabled ||
-      this.options.some((option) => option.value === value && (option.disabled || option.disable))
-    )
+    if (this.disabled || this.options.some((option) => option.value === value && option.disabled))
       return;
-    this.currentValue = value;
+    this.value = value;
     this.commitValue(value);
     this.selectionChange.emit(value);
   }

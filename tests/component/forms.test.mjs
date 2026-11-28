@@ -6,7 +6,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
-import * as ui from '../../dist/ui-controls/fesm2022/abhilash-as-angular-ui-controls.mjs';
+import * as ui from '../../dist/ui-controls/fesm2022/angular-ui-controls.mjs';
 
 function create(Type, inputs = {}) {
   TestBed.resetTestingModule();
@@ -136,7 +136,7 @@ test('blocked slide toggle still accepts programmatic values', () => {
   const fixture = create(ui.SlideToggleComponent);
   const control = fixture.componentInstance;
   control.preventToggleOnClick = true;
-  control.inputModelValue = true;
+  control.value = true;
   assert.equal(control.value, true);
 });
 test('PDF rejects executable URL schemes before trusting a resource', () => {

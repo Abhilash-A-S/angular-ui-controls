@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -8,12 +9,18 @@ import {
   ChangeDetectorRef,
   ViewChild,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { TranslateModule } from '@ngx-translate/core';
 import { AutoPopulateCurrentDateDirective } from '../../directive/auto-populate-current-date.directive';
-import { MAT_DATE_FORMATS } from '@angular/material/core';
-import { MatDatepickerInputEvent } from '@angular/material/datepicker';
+import { MAT_DATE_FORMATS, MatNativeDateModule } from '@angular/material/core';
+import {
+  MatDatepickerInputEvent,
+  MatDatepickerModule,
+  MatDateRangePicker,
+} from '@angular/material/datepicker';
 import { MatMomentDateModule, provideMomentDateAdapter } from '@angular/material-moment-adapter';
-import { MatDateRangePicker } from '@angular/material/datepicker';
 import { DATE_FORMATS, UiUtilitiesModule } from '../../utilities';
 import {
   DateRangeBlurEvent,
@@ -29,13 +36,17 @@ import {
   DateType,
 } from './date-range.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-date-range-picker', // Component selector
   standalone: true,
   imports: [
-    MaterialModule,
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    TranslateModule,
     UiUtilitiesModule,
     MatMomentDateModule,
     AutoPopulateCurrentDateDirective,
@@ -43,6 +54,7 @@ import { NgControl } from '@angular/forms';
   templateUrl: './date-range-picker.component.html',
   styleUrl: './date-range-picker.component.scss',
   providers: [provideMomentDateAdapter(DATE_FORMATS)],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateRangePickerComponent extends BaseControlValueAccessor<any> {
   // Reference to mat-date-range-picker
@@ -99,14 +111,6 @@ export class DateRangePickerComponent extends BaseControlValueAccessor<any> {
         ? `${this.rawIdPrefix}_${this.rawInputIdTo}`
         : this.rawInputIdTo;
   }
-
-  /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
 
   /**
    * Label text or translation key displayed for this control.

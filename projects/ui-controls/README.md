@@ -2,21 +2,21 @@
 
 Reusable Angular 20 controls with `ui-` selectors, Angular Forms support, and local input utilities.
 
-**Release candidate — not yet published.** Package: `@abhilash-as/angular-ui-controls`. This build includes compatibility bindings and regression tests. It is not a claim of complete production certification.
+**Release candidate — not yet published.** Package: `angular-ui-controls`. This build includes compatibility bindings and regression tests. It is not a claim of complete production certification.
 
 ## Install the packaged library
 
 In an Angular 20 application, install the included tarball:
 
 ```bash
-npm install /path/to/abhilash-as-angular-ui-controls-0.1.0-rc.1.tgz
+npm install /path/to/angular-ui-controls-0.1.0-rc.1.tgz
 ```
 
-After publication, use `npm install @abhilash-as/angular-ui-controls@next` for the candidate. The package declares its Angular Material, translation, date, selection, mentions, and editor peer dependencies. Configure a Material theme, animations and translations in the host application. Built-in icons are bundled. Consumer-supplied menu/option SVG icons require host registration. Some legacy layouts use utility CSS classes; supply equivalent styles in the host.
+After publication, use `npm install angular-ui-controls@next` for the candidate. The package declares its Angular Material, translation, date, selection, mentions, and editor peer dependencies. Configure a Material theme, animations and translations in the host application. Built-in icons are bundled. Consumer-supplied menu/option SVG icons require host registration. Some legacy layouts use utility CSS classes; supply equivalent styles in the host.
 
 ```ts
 import { FormsModule } from '@angular/forms';
-import { TextInputComponent } from '@abhilash-as/angular-ui-controls';
+import { TextInputComponent } from 'angular-ui-controls';
 // Add both to your standalone component's imports.
 ```
 

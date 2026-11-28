@@ -14,10 +14,19 @@ import {
   ChangeDetectorRef,
   SimpleChanges,
   ViewEncapsulation,
+  inject,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { MatOption, MatSelect, MatSelectChange } from '@angular/material/select';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatOption, MatSelect, MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { UiUtilitiesModule } from '../../utilities';
+import { UiIconsService } from '../../services/ui-icons.service';
 import {
   SearchableSelectOption,
   SearchableSelectToggleAllEvent,
@@ -28,32 +37,37 @@ import {
 } from './searchable-select.interface';
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 import { IsEmptyPipe } from './is-empty.pipe';
 
 @Component({
   selector: 'ui-searchable-select',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule, ScrollingModule, IsEmptyPipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    TranslateModule,
+    NgxMatSelectSearchModule,
+    UiUtilitiesModule,
+    ScrollingModule,
+    IsEmptyPipe,
+  ],
   templateUrl: './searchable-select.component.html',
   styleUrl: './searchable-select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
+  private readonly _icons = inject(UiIconsService);
   /**
    * Height in pixels of each option for virtual scrolling (defaults to 36px)
    * @default 36
    * @type number
    */
   @Input() itemSize: number = 36;
-
-  /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
 
   /** HTML id for the select element */
   protected rawInputId: string = '';
@@ -128,14 +142,6 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
    * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() readonly: boolean = false;
-
-  /**
-   * Enables multi-select behavior
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() isMultiSelect: boolean = false;
 
   /**
    * Displays "Select All" checkbox
@@ -218,7 +224,7 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   private _modelValueTracker = signal<any>(null);
   private _internalModelValue: any = null;
 
-  private isBlankValue(value: any): boolean {
+  private isBlankValue(value: unknown): boolean {
     return value === null || value === undefined || value === '';
   }
 
@@ -254,9 +260,8 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   private modelNameMapping: Map<string, string> = new Map();
   private multiSelectInternalList: any[] = [];
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input()
   get modelValue(): any {
     return this.inputModelValue;
   }
@@ -495,7 +500,7 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     }
     return option1 === option2;
   };
-  private fieldInfo(): any {
+  private fieldInfo(): SearchableSelectFieldInfo {
     let inputRef: Element | null = null;
     if (this.effectiveId) {
       inputRef = typeof document === 'undefined' ? null : document.getElementById(this.effectiveId);
@@ -638,12 +643,15 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   }
   private _cachedOptionWidth: number = 0;
 
-  isTooltipDisabled(optionRef: any, text: string): boolean {
+  isTooltipDisabled(optionRef: unknown, text: string): boolean {
     const textStr = String(text ?? '');
     if (textStr.length < 20) return true;
 
-    if (!this._cachedOptionWidth && optionRef?._element?.nativeElement?.clientWidth) {
-      this._cachedOptionWidth = optionRef._element.nativeElement.clientWidth;
+    const nativeEl = (
+      optionRef as { _element?: { nativeElement?: HTMLElement } } | null | undefined
+    )?._element?.nativeElement;
+    if (!this._cachedOptionWidth && nativeEl?.clientWidth) {
+      this._cachedOptionWidth = nativeEl.clientWidth;
     }
     if (this._cachedOptionWidth) {
       const avgCharWidth = 7;

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -8,9 +9,16 @@ import {
   ChangeDetectorRef,
   ViewChild,
   AfterViewInit,
+  inject,
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { TranslateModule } from '@ngx-translate/core';
 import { AutoPopulateCurrentDateDirective } from '../../directive/auto-populate-current-date.directive';
-import { MaterialModule } from '../../material.module';
+import { UiIconsService } from '../../services/ui-icons.service';
 import {
   NgxMatDatepickerActions,
   NgxMatDatepickerApply,
@@ -36,13 +44,17 @@ import {
   DateTimePickerModelChangeEvent,
 } from './date-time-picker.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-date-time-picker',
   standalone: true,
   imports: [
-    MaterialModule,
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    TranslateModule,
     MatMomentDateModule,
     NgxMatDatetimepicker,
     NgxMatDatepickerApply,
@@ -54,20 +66,14 @@ import { NgControl } from '@angular/forms';
   providers: [provideMomentDateAdapter(DATE_TIME_FORMATS)],
   templateUrl: './date-time-picker.component.html',
   styleUrl: './date-time-picker.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateTimePickerComponent
   extends BaseControlValueAccessor<Date>
   implements AfterViewInit
 {
+  private readonly _icons = inject(UiIconsService);
   @ViewChild('pickerWithActions') pickerWithActions!: NgxMatDatetimepicker<any>;
-
-  /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
 
   /**
    * Label text or translation key displayed for this control.
@@ -94,10 +100,9 @@ export class DateTimePickerComponent
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type Date
    */
-  @Input()
   get modelValue(): Date {
     return this.value as Date;
   }

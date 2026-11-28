@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ChangeDetectorRef,
   EventEmitter,
@@ -7,23 +8,37 @@ import {
   Optional,
   Self,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatListModule, MatSelectionListChange } from '@angular/material/list';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
 import { UiUtilitiesModule } from '../../utilities';
-import { MatSelectionListChange } from '@angular/material/list';
 import {
   SelectionListFieldInfo,
   SelectionListSelectionChangeEvent,
   SelectionListModelChangeEvent,
 } from './selection-list.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-selection-list',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatListModule,
+    MatSelectModule,
+    MatTooltipModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './selection-list.component.html',
   styleUrl: './selection-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectionListComponent extends BaseControlValueAccessor<any> {
   // Unique ID for the selection list element
@@ -136,9 +151,8 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input()
   get modelValue(): any {
     return this.inputModelValue;
   }

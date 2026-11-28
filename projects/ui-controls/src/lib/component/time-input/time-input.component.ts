@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   inject,
@@ -8,17 +9,20 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { UiUtilitiesModule } from '../../utilities';
-import { NgControl } from '@angular/forms';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
 
 @Component({
   selector: 'ui-time-input',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, UiUtilitiesModule],
   templateUrl: './time-input.component.html',
   styleUrl: './time-input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimeInputComponent extends BaseControlValueAccessor<string> {
   /**
@@ -114,10 +118,9 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
   public minutes = '';
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type string
    */
-  @Input()
   get modelValue(): string {
     return this.value || '';
   }
@@ -212,7 +215,7 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
    * Returns common field information
    * reused across emitted events.
    */
-  private fieldInfo(): any {
+  private fieldInfo(): { modelValue: string | null; textFieldName: string | number } {
     return {
       modelValue: this.formatTimeValue(),
       textFieldName: this.fieldName,
@@ -223,7 +226,7 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
    * Emits when the model value changes
    * @param modelChange - Updated model value
    */
-  public modelValueChange(modelChange: any): void {
+  public modelValueChange(_modelChange: unknown): void {
     const timeVal = this.formatTimeValue();
     this.value = timeVal;
     this.commitValue(timeVal);
@@ -330,7 +333,7 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
     this.minutes = this.minutes ? this.minutes.toString().padStart(2, '0') : '';
     this.value = this.formatTimeValue();
   }
-  public acceptNumberOnly(event: any): boolean {
+  public acceptNumberOnly(event: KeyboardEvent): boolean {
     const charCode = event.which ? event.which : event.keyCode;
     if (charCode > 31 && (charCode < 48 || charCode > 57)) {
       return false;

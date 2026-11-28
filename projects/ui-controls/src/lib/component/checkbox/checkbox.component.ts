@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ChangeDetectorRef,
   EventEmitter,
@@ -7,18 +8,29 @@ import {
   Optional,
   Self,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { MatCheckboxChange } from '@angular/material/checkbox';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatCheckboxChange, MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
 import { CheckboxFieldInfo, CheckboxInputChangeEvent } from './checkbox.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-checkbox',
   standalone: true,
-  imports: [MaterialModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatTooltipModule,
+    TranslateModule,
+  ],
   templateUrl: './checkbox.component.html',
   styleUrl: './checkbox.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxComponent extends BaseControlValueAccessor<boolean> {
   // Unique ID for the checkbox element
@@ -109,7 +121,6 @@ export class CheckboxComponent extends BaseControlValueAccessor<boolean> {
    * Internal model bound to checkbox
    * @type boolean
    */
-  @Input()
   get inputModelValue(): boolean {
     return !!this.value;
   }
@@ -118,10 +129,9 @@ export class CheckboxComponent extends BaseControlValueAccessor<boolean> {
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model alias for template/fieldInfo compatibility.
    * @type boolean
    */
-  @Input()
   get modelValue(): boolean {
     return this.inputModelValue;
   }

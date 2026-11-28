@@ -104,20 +104,6 @@ export abstract class BaseControlValueAccessor<T = any> implements ControlValueA
     this.onTouchedCallback();
   }
 
-  /**
-   * Alternate binding to the shared value, retained on the base class for compatibility.
-   * @deprecated Use value instead.
-   * @type T | null
-   */
-  @Input()
-  get checked(): T | null {
-    return this._value;
-  }
-
-  set checked(val: T | null) {
-    this.value = val;
-  }
-
   constructor(
     @Optional() @Self() public ngControl: NgControl,
     protected cdr?: ChangeDetectorRef,

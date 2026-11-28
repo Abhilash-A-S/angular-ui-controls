@@ -16,10 +16,19 @@ import {
   Optional,
   Self,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { MatOption, MatSelect, MatSelectChange } from '@angular/material/select';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatOption, MatSelect, MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { UiUtilitiesModule } from '../../utilities';
+import { UiIconsService } from '../../services/ui-icons.service';
 import {
   SearchableSelectOption,
   SearchableSelectToggleAllEvent,
@@ -29,13 +38,24 @@ import {
   SearchableSelectOptionClickEvent,
 } from './advanced-select.interface';
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { NgControl } from '@angular/forms';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
 
 @Component({
   selector: 'ui-advanced-select',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule, ScrollingModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    TranslateModule,
+    NgxMatSelectSearchModule,
+    UiUtilitiesModule,
+    ScrollingModule,
+  ],
   templateUrl: './advanced-select.component.html',
   styleUrl: './advanced-select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,20 +64,13 @@ export class AdvancedSelectComponent
   extends BaseControlValueAccessor<any>
   implements OnInit, OnChanges
 {
+  private readonly _icons = inject(UiIconsService);
   /**
    * Height in pixels of each option for virtual scrolling (defaults to 36px)
    * @default 36
    * @type number
    */
   @Input() itemSize: number = 36;
-
-  /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
 
   /** HTML id for the select element */
   protected rawInputId: string = '';
@@ -132,13 +145,6 @@ export class AdvancedSelectComponent
    * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() readonly: boolean = false;
-
-  /**
-   * Enables multi-select behavior
-   * @default false
-   * @type boolean
-   */
-  @Input() isMultiSelect: boolean = false;
 
   /**
    * Displays "Select All" checkbox
@@ -283,14 +289,6 @@ export class AdvancedSelectComponent
   private multiSelectInternalList: any[] = [];
 
   /**
-   * Enables multiple options display
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() isMultiOptions: boolean = false;
-
-  /**
    * To clear the selected dropdown list
    * @default false
    * @type boolean
@@ -348,9 +346,8 @@ export class AdvancedSelectComponent
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    */
-  @Input()
   get modelValue(): any {
     return this.value;
   }
@@ -593,7 +590,6 @@ export class AdvancedSelectComponent
     if (
       changes['options'] ||
       changes['multiple'] ||
-      changes['isMultiSelect'] ||
       changes['labelKey'] ||
       changes['displayFields'] ||
       changes['valueKey'] ||
@@ -806,7 +802,7 @@ export class AdvancedSelectComponent
       : this.allSelectableOptions?.length
         ? this.allSelectableOptions
         : this.options;
-    if (this.isMultiSelect || this.multiple) {
+    if (this.multiple) {
       if (Array.isArray(modelvalue)) {
         const modelList = modelvalue.map((option) =>
           option && typeof option === 'object' && this.valueKey in option
@@ -1062,9 +1058,10 @@ export class AdvancedSelectComponent
     return (this.labelKey ? option?.[this.labelKey] : option) ?? '';
   }
 
-  isTooltipDisabled(optionRef: any, text: string): boolean {
+  isTooltipDisabled(optionRef: unknown, text: string): boolean {
     if ((text?.length || 0) < 15) return true;
-    const el = optionRef?._element?.nativeElement as HTMLElement;
+    const el = (optionRef as { _element?: { nativeElement?: HTMLElement } } | null | undefined)
+      ?._element?.nativeElement;
     if (el) {
       const truncateEl = el.querySelector('.text-truncate') as HTMLElement;
       // Enable tooltip if horizontal scroll / text overflow is detected

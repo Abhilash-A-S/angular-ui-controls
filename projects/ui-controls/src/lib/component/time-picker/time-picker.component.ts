@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -9,7 +10,11 @@ import {
   ViewChild,
   ElementRef,
 } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { TranslateModule } from '@ngx-translate/core';
 import {
   TimePickerDateChangeEvent,
   TimePickerFieldInfo,
@@ -19,14 +24,14 @@ import {
   TimePickerChange,
 } from './time-picker.interface';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-time-picker',
   standalone: true,
-  imports: [MaterialModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, TranslateModule],
   templateUrl: './time-picker.component.html',
   styleUrl: './time-picker.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimePickerComponent extends BaseControlValueAccessor<string> {
   @ViewChild('timeInput', { static: false }) timeInput?: ElementRef<HTMLInputElement>;
@@ -74,10 +79,9 @@ export class TimePickerComponent extends BaseControlValueAccessor<string> {
   @Input() label: string = '';
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type string
    */
-  @Input()
   get modelValue(): string {
     return this.value || '';
   }

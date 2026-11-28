@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   EventEmitter,
@@ -10,9 +11,13 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { TranslateModule } from '@ngx-translate/core';
 import { AutoPopulateCurrentDateDirective } from '../../directive/auto-populate-current-date.directive';
-import { MaterialModule } from '../../material.module';
-import { MAT_DATE_FORMATS } from '@angular/material/core';
+import { MAT_DATE_FORMATS, MatNativeDateModule } from '@angular/material/core';
 import { MatMomentDateModule, provideMomentDateAdapter } from '@angular/material-moment-adapter';
 import { DATE_FORMATS } from '../../utilities';
 import {
@@ -27,18 +32,32 @@ import {
   DatePickerEnterEvent,
   DatePickerFieldInfo,
 } from './date-picker.interface';
-import { MatDatepicker, MatDatepickerInputEvent } from '@angular/material/datepicker';
+import {
+  MatDatepicker,
+  MatDatepickerInputEvent,
+  MatDatepickerModule,
+} from '@angular/material/datepicker';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import moment from 'moment';
 import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
 
 @Component({
   selector: 'ui-date-picker',
   standalone: true,
-  imports: [MaterialModule, MatMomentDateModule, AutoPopulateCurrentDateDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    TranslateModule,
+    MatMomentDateModule,
+    AutoPopulateCurrentDateDirective,
+  ],
   templateUrl: './date-picker.component.html',
   styleUrl: './date-picker.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideMomentDateAdapter(DATE_FORMATS)],
 })
 export class DatePickerComponent extends BaseControlValueAccessor<Date> {
@@ -60,14 +79,6 @@ export class DatePickerComponent extends BaseControlValueAccessor<Date> {
   }
 
   /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
-
-  /**
    * Label text or translation key displayed for this control.
    * @default ''
    * @type string
@@ -75,10 +86,9 @@ export class DatePickerComponent extends BaseControlValueAccessor<Date> {
   @Input() label: string = '';
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type Date
    */
-  @Input()
   get modelValue(): Date {
     return this.value as Date;
   }
