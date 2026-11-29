@@ -11,6 +11,7 @@ const types = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
 };
 const server = createServer(async (req, res) => {
   const file = resolve(root, '.' + new URL(req.url, 'http://localhost').pathname);
@@ -31,6 +32,7 @@ try {
   const engine = { chromium, firefox, webkit }[process.env.UI_BROWSER_ENGINE || 'chromium'];
   browser = await engine.launch({
     executablePath: process.env.UI_BROWSER_EXECUTABLE || undefined,
+    ...(engine === firefox ? { firefoxUserPrefs: { 'pdfjs.disabled': false } } : {}),
   });
   for (const width of [1280, 390]) {
     const context = await browser.newContext({
@@ -63,15 +65,33 @@ try {
     assert.equal(await page.locator('#password').getAttribute('type'), 'text');
     await page.locator('#country').fill('Ind');
     await page.getByRole('option', { name: 'India', exact: true }).click();
-    await page.locator('#department').press('Enter');
-    const viewport = page.locator('.cdk-overlay-pane cdk-virtual-scroll-viewport');
-    await viewport.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-    await page.getByRole('option', { name: 'Regional office 75', exact: true }).click();
+    const rowHeight = width < 500 ? 48 : 46;
+    const selectAt = async (id, optionName, position) => {
+      const trigger = page.locator(id);
+      await trigger.press('Enter');
+      const panel = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`);
+      const viewport = panel.locator('cdk-virtual-scroll-viewport');
+      const row = viewport.locator('.ui-virtual-option').first();
+      await row.waitFor();
+      await row.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      );
+      assert.equal(await row.evaluate((element) => element.offsetHeight), rowHeight);
+      await viewport.evaluate((element, fraction) => {
+        element.scrollTop = (element.scrollHeight - element.clientHeight) * fraction;
+      }, position);
+      await panel.getByRole('option', { name: optionName, exact: true }).click();
+    };
+    await selectAt('#department', 'Regional office 38', 0.5);
+    assert.match(await card('Searchable select').innerText(), /Value: 41/);
+    await selectAt('#department', 'Regional office 75', 1);
     assert.match(await card('Searchable select').innerText(), /Value: 78/);
-    await page.locator('#advancedDepartments').press('Enter');
-    await page.getByRole('option', { name: 'Frontend', exact: true }).click();
+    await selectAt('#advancedDepartments', 'Product role 37', 0.5);
     await page.keyboard.press('Escape');
-    assert.match(await card('Advanced select').innerText(), /101/);
+    assert.match(await card('Advanced select').innerText(), /Product role 37/);
+    await selectAt('#advancedDepartments', 'Product role 75', 1);
+    await page.keyboard.press('Escape');
+    assert.match(await card('Advanced select').innerText(), /Product role 75/);
     for (const id of ['date', 'rangeStart', 'rangeEnd', 'dateTime']) {
       await page.locator('#' + id).fill('11/20/2026');
       await page.locator('#' + id).press('Tab');
@@ -110,7 +130,20 @@ try {
     await edit.waitFor();
     assert.equal(await edit.locator('strong').innerText(), 'Saved editor test');
     await card('PDF viewer').getByRole('button').click();
-    assert.match(await page.locator('ui-pdf-viewer iframe').getAttribute('src'), /^blob:/);
+    const pdfFrame = page.locator('ui-pdf-viewer iframe');
+    const pdfUrl = new URL(await pdfFrame.getAttribute('src'));
+    assert.equal(pdfUrl.pathname, '/sample.pdf');
+    const pdf = await page.request.get(pdfUrl.href);
+    assert.equal(pdf.status(), 200);
+    assert.match(pdf.headers()['content-type'], /application\/pdf/);
+    assert.match((await pdf.body()).toString('latin1'), /^%PDF-/);
+    if (engine === firefox) {
+      await pdfFrame.scrollIntoViewIfNeeded();
+      const viewer = pdfFrame.contentFrame().locator('#viewer');
+      await viewer.locator('.page canvas').first().waitFor();
+      await viewer.getByText('Angular UI Controls', { exact: true }).waitFor();
+      assert.equal(await viewer.locator('.page').count(), 1);
+    }
     await page.addScriptTag({
       path: createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
     });

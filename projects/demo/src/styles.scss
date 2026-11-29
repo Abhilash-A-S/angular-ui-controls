@@ -437,10 +437,6 @@ h1 {
   color: var(--text-muted);
 }
 
-.pdf-toolbar {
-  margin-bottom: 12px;
-}
-
 .pdf-empty-state {
   display: flex;
   flex-wrap: wrap;
@@ -505,14 +501,14 @@ mat-form-field {
   overflow: hidden !important;
 }
 
-.cdk-overlay-pane .mat-mdc-option {
+.cdk-overlay-pane .mat-mdc-option:not(.ui-virtual-option) {
   min-height: 46px;
   padding-block: 8px;
   font-size: 14px;
 }
 
 @media (pointer: coarse) {
-  .cdk-overlay-pane .mat-mdc-option {
+  .cdk-overlay-pane .mat-mdc-option:not(.ui-virtual-option) {
     min-height: 48px;
   }
 }
@@ -589,7 +585,3 @@ mat-form-field {
   font-size: 13px;
   color: var(--text-subtle);
 }
-
-// .ck.ck-powered-by {
-//   display: none;
-// }

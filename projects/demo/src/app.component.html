@@ -256,6 +256,7 @@
         <div class="card-body">
           <ui-searchable-select
             inputId="department"
+            [itemSize]="optionRowHeight()"
             label="Department"
             [(ngModel)]="department"
             [options]="departments"
@@ -279,6 +280,7 @@
         <div class="card-body">
           <ui-advanced-select
             inputId="advancedDepartments"
+            [itemSize]="optionRowHeight()"
             label="Roles (grouped)"
             [(ngModel)]="advancedDepartments"
             [options]="groupedRoles"
@@ -556,11 +558,6 @@
         </div>
         <div class="card-body">
           @if (pdfUrl) {
-            <div class="pdf-toolbar">
-              <button type="button" mat-stroked-button (click)="loadSamplePdf()">
-                Reload sample PDF blob
-              </button>
-            </div>
             <div class="pdf-preview">
               <ui-pdf-viewer [pdfUrl]="pdfUrl" title="Sample PDF preview" />
             </div>
@@ -582,10 +579,10 @@
               </svg>
               <div class="pdf-empty-copy">
                 <strong>No PDF loaded</strong>
-                <span>Generate a local blob URL to preview a sandboxed PDF document.</span>
+                <span>Preview a one-page sample document.</span>
               </div>
               <button type="button" mat-stroked-button (click)="loadSamplePdf()">
-                Load sample PDF blob
+                Load sample PDF
               </button>
             </div>
           }

@@ -72,6 +72,10 @@ Publishing requires a separate npm publish command.
 
 For a text input alone, import `TextInputComponent` from `angular-ui-controls/text-input`. For a form with a searchable select, import `SearchableSelectComponent` from `angular-ui-controls/forms`. The consumer check also measures Angular's `@defer (on viewport)` around the searchable select. The forms entry point does not import the date adapters or CKEditor. The root entry point continues to export all 23 controls. npm installs the full package's required peers in both cases.
 
+## PDF viewer
+
+Pass a PDF URL from a source your application trusts. The viewer accepts HTTPS, HTTP, same-origin or other relative URLs resolved against the host application's base URL, and blob URLs created by the host. It embeds the URL in an iframe without a sandbox and does not verify the response type or content. Validate any URLs supplied by users or external data before passing them to the viewer. If your application creates a blob URL, revoke it when the preview is no longer needed.
+
 ## Rich-text editor
 
 Import `RichTextEditorComponent` from the root entry point and include `ckeditor5/ckeditor5.css` in your application's global styles. Bind an HTML string using Angular Forms or `[(value)]`. The demo's **Save draft** button stores that HTML in browser storage and restores it on reload. A production application supplies its own persistence.

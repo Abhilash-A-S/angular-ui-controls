@@ -1,7 +1,7 @@
 {
   "version": "0.1.0-rc.2",
   "status": "Release candidate",
-  "verified_on": "2026-11-28",
+  "verified_on": "2026-11-29",
   "published": false,
   "checks": {
     "utility_tests_passed": 5,
@@ -11,12 +11,14 @@
     "browser_workflows": "23 controls in Chromium and Firefox at 1280px and 390px; automated accessibility scan on the tested pages",
     "editor": "CKEditor GPL configuration, bold formatting, model binding, browser draft save and reload",
     "fresh_consumer": "Angular 20.3.35, npm strict peer install, production builds; all 23 browser workflows passed in Chromium at both sizes",
-    "publish_dry_run": "Passed"
+    "publish_dry_run": "Passed",
+    "pdf_preview": "Firefox rendered a single page and the expected heading in the demo iframe at both tested viewport sizes.",
+    "virtual_scroll": "Both selects matched rendered heights of 46px desktop and 48px touch. Middle and end selections passed in Chromium and Firefox."
   },
   "bundle_initial_kB": {
     "previous_eager": 706.41,
-    "current_eager": 617.27,
-    "current_viewport_deferred_select": 558.38,
+    "current_eager": 617.99,
+    "current_viewport_deferred_select": 559.18,
     "angular_warning_threshold": 500
   },
   "limits": [
@@ -25,5 +27,5 @@
     "No commercial CKEditor key was available for testing.",
     "Publishing requires an authenticated npm publisher."
   ],
-  "package_sha256": "0897654e3b8e00d3446ebb995eb89c1544a6db9e157d5f62bb6ea51f417dcb91"
+  "package_sha256": "edaac2f6dfe32b626b4529e3b7ba540a253020b138af8014ba19632141e7e3d3"
 }

@@ -109,10 +109,10 @@ bootstrapApplication(App, { providers: [provideHttpClient(), provideTranslateSer
   runNpm(['run', 'build'], app);
   if (process.argv.includes('--browser')) {
     cpSync('projects/demo/src', join(app, 'src'), { recursive: true });
+    cpSync('projects/demo/public', join(app, 'public'), { recursive: true });
     const configFile = join(app, 'angular.json');
     const config = JSON.parse(readFileSync(configFile, 'utf8'));
     config.projects.consumer.architect.build.options.styles = [
-      '@angular/material/prebuilt-themes/indigo-pink.css',
       'src/styles.scss',
       'ckeditor5/ckeditor5.css',
     ];
