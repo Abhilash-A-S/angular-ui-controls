@@ -1,7 +1,7 @@
 {
   "name": "angular-ui-controls",
-  "version": "0.1.0-rc.2",
-  "description": "Reusable Angular UI controls with Angular Forms integration and local input utilities.",
+  "version": "0.1.0-rc.4",
+  "description": "Angular UI components built with Angular Material. Includes 23 standalone controls for Angular Forms, from text inputs and searchable selects to date pickers, file uploads, and rich-text editing.",
   "author": "Abhilash A S",
   "repository": {
     "type": "git",
@@ -14,11 +14,27 @@
   "keywords": [
     "angular",
     "angular20",
+    "angular-ui",
+    "angular-ui-components",
+    "angular-material",
+    "angular-material-input",
+    "angular-forms",
+    "angular-input",
     "ui-components",
     "form-controls",
-    "angular-material",
+    "reactive-forms",
+    "standalone-components",
+    "text-input",
+    "number-input",
+    "password-input",
+    "searchable-select",
+    "autocomplete",
     "datepicker",
-    "autocomplete"
+    "date-range-picker",
+    "time-picker",
+    "file-upload",
+    "rich-text-editor",
+    "pdf-viewer"
   ],
   "peerDependencies": {
     "@angular/animations": "^20.2.0",

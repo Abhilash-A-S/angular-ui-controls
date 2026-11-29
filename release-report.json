@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.4",
   "status": "Release candidate",
   "verified_on": "2026-11-29",
   "published": false,
@@ -8,12 +8,13 @@
     "component_tests_passed": 34,
     "original_public_bindings_retained": 475,
     "library_and_demo_build": "Passed",
-    "browser_workflows": "23 controls in Chromium and Firefox at 1280px and 390px; automated accessibility scan on the tested pages",
+    "browser_workflows": "Previous RC3 passed all 23 workflows in Chromium at 1280px and 390px. Runtime bundles are identical.",
     "editor": "CKEditor GPL configuration, bold formatting, model binding, browser draft save and reload",
-    "fresh_consumer": "Angular 20.3.35, npm strict peer install, production builds; all 23 browser workflows passed in Chromium at both sizes",
+    "fresh_consumer": "The RC3 quick start passed strict installation, a production build, and Chromium interactions in a fresh Angular 20 app. RC4 contains the same runtime bundles.",
     "publish_dry_run": "Passed",
     "pdf_preview": "Firefox rendered a single page and the expected heading in the demo iframe at both tested viewport sizes.",
-    "virtual_scroll": "Both selects matched rendered heights of 46px desktop and 48px touch. Middle and end selections passed in Chromium and Firefox."
+    "virtual_scroll": "Both selects matched rendered heights of 46px desktop and 48px touch. Middle and end selections passed in Chromium and Firefox.",
+    "documentation": "Compiled Angular metadata verified 377 input and 162 output entries across 23 controls and the exported textarea helper. All 25 API Markdown files are included."
   },
   "bundle_initial_kB": {
     "previous_eager": 706.41,
@@ -27,5 +28,5 @@
     "No commercial CKEditor key was available for testing.",
     "Publishing requires an authenticated npm publisher."
   ],
-  "package_sha256": "edaac2f6dfe32b626b4529e3b7ba540a253020b138af8014ba19632141e7e3d3"
+  "package_sha256": "4b2862024ef10edeccecbada78a05539f0844863b2ddfce47915b8f3ea89e2fd"
 }

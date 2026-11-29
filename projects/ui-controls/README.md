@@ -1,75 +1,127 @@
 # Angular UI Controls
 
-Reusable Angular 20 controls with `ui-` selectors, Angular Forms support, and local input utilities.
+23 standalone Angular UI components built with Angular Material for Angular 20 forms and data-entry screens. Includes text and number inputs, searchable and grouped selects, date and time controls, file upload, a rich-text editor, and a PDF viewer. Form controls integrate with Angular Forms.
 
-**Release candidate — not yet published.** Package: `angular-ui-controls`. This build includes compatibility bindings and regression tests. It is not a claim of complete production certification.
+## Install
 
-The source demo includes all 23 main controls.
-
-## Install the packaged library
-
-From the source workspace, run `npm ci` and `npm run pack:library` to generate the tarball in the workspace root. Then install it from your Angular 20 application:
+In your Angular 20 application, install the current release candidate from npm. The peer dependency ranges are listed in the package manifest.
 
 ```bash
-npm install /path/to/angular-ui-controls-0.1.0-rc.2.tgz
+npm install angular-ui-controls@next
 ```
 
-After publication, use `npm install angular-ui-controls@next` for the candidate. The package declares its Angular Material, translation, date, selection, mentions, and editor peer dependencies. Configure a Material theme, animations and translations in the host application. Built-in icons are bundled. Consumer-supplied menu/option SVG icons require host registration. The controls include their layout, spacing and alignment styles. Bootstrap is optional.
+## Set up your app
+
+Keep your existing Angular Material theme. If you need one, add a prebuilt theme to the application's `styles` array in `angular.json`, before your application stylesheet.
+
+```json
+"styles": [
+  "node_modules/@angular/material/prebuilt-themes/azure-blue.css",
+  "src/styles.scss"
+]
+```
+
+Add the following providers to your standalone app configuration. Reuse any matching providers already configured by your app. If you already use ngx-translate, keep your current language and loader configuration.
 
 ```ts
+// app.config.ts
+import { provideHttpClient } from '@angular/common/http';
+import { ApplicationConfig } from '@angular/core';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideTranslateService } from '@ngx-translate/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideHttpClient(),
+    provideAnimationsAsync(),
+    provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
+  ],
+};
+```
+
+## Quick start
+
+Add a text input and searchable select to a standalone component. Use a unique `inputId` for each instance.
+
+```ts
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TextInputComponent } from 'angular-ui-controls/forms';
-// Add both to your standalone component's imports.
+import { SearchableSelectComponent } from 'angular-ui-controls/forms';
+import { TextInputComponent } from 'angular-ui-controls/text-input';
+
+@Component({
+  selector: 'app-profile-form',
+  imports: [FormsModule, TextInputComponent, SearchableSelectComponent],
+  template: `
+    <ui-text-input inputId="full-name" label="Full name" [(ngModel)]="fullName" />
+
+    <ui-searchable-select
+      inputId="department"
+      label="Department"
+      [options]="departments"
+      [hideAllOption]="true"
+      [(ngModel)]="department"
+    />
+  `,
+})
+export class ProfileFormComponent {
+  fullName = '';
+  departments = ['Engineering', 'Design', 'Support'];
+  department: string | null = null;
+}
 ```
 
-```html
-<ui-text-input inputId="first-name" label="First name" [(ngModel)]="firstName" />
-```
+For **reactive forms**, import `ReactiveFormsModule` and use `[formControl]` or `formControlName`. For standalone value binding, use `[(value)]`. Use one binding approach per control. When using `ngModel` inside a `<form>`, give the control a unique `name`.
 
-Reactive Forms bindings are also supported. For use outside Angular Forms, prefer `[(value)]`. Do not bind `ngModel`, `formControl` and `value` simultaneously on one control.
+## Component catalog
 
-## Naming and compatibility
+Import any component from `angular-ui-controls`. For a smaller entry point, use `angular-ui-controls/text-input` for the text input or `angular-ui-controls/forms` for the text input and searchable select.
 
-- `value` / `valueChange` are the canonical raw-value bindings. Existing Angular inputs and outputs retain their names. The deprecated `inputModelValue` accessors forward direct component-instance reads and writes.
-- Prefer `ui-radio-group` / `RadioGroupComponent`; `ui-radio-button` / `RadioButtonComponent` remain compatible.
-- Prefer `SegmentOption` and `LanguageService`; existing exports remain available.
-- Textarea focus state is `isFocused`; counters use `characterCount`, `remainingCharacters` and `shouldShowRemainingCharacters`.
-- `maxLength` takes precedence over the legacy character-limit input `wordsLimit`.
-- Programmatic writes no longer emit user-change notifications or mark controls touched. Focus leaving the control marks it touched.
-- Number-input user edits now emit `number | null`. Password entry preserves leading spaces.
-- Date controls use the Moment date adapter; existing adapter-dependent values are preserved. Search-filter values retain `{searchVal, selectVal}` for compatibility.
+| Component                   | Selector               | Use                                       | Reference                                                                                                                  |
+| --------------------------- | ---------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `TextInputComponent`        | `ui-text-input`        | Single-line text                          | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/text-input.md)        |
+| `NumberInputComponent`      | `ui-number-input`      | Numeric values                            | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/number-input.md)      |
+| `PasswordInputComponent`    | `ui-password-input`    | Password entry with a visibility toggle   | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/password-input.md)    |
+| `SearchInputComponent`      | `ui-search-input`      | Search box with a search action           | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/search-input.md)      |
+| `SearchFilterComponent`     | `ui-search-filter`     | Search box with a category filter         | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/search-filter.md)     |
+| `AutocompleteComponent`     | `ui-autocomplete`      | Suggestions while typing                  | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/autocomplete.md)      |
+| `SearchableSelectComponent` | `ui-searchable-select` | Searchable option list                    | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/searchable-select.md) |
+| `AdvancedSelectComponent`   | `ui-advanced-select`   | Grouped options and multiple selection    | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/advanced-select.md)   |
+| `DatePickerComponent`       | `ui-date-picker`       | Single date                               | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/date-picker.md)       |
+| `DateRangePickerComponent`  | `ui-date-range-picker` | Start and end dates                       | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/date-range-picker.md) |
+| `DateTimePickerComponent`   | `ui-date-time-picker`  | Date and time in one control              | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/date-time-picker.md)  |
+| `TimePickerComponent`       | `ui-time-picker`       | Time of day                               | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/time-picker.md)       |
+| `TimeInputComponent`        | `ui-time-input`        | Separate hour and minute inputs           | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/time-input.md)        |
+| `CheckboxComponent`         | `ui-checkbox`          | Boolean selection                         | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/checkbox.md)          |
+| `SlideToggleComponent`      | `ui-slide-toggle`      | On/off setting                            | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/slide-toggle.md)      |
+| `RadioGroupComponent`       | `ui-radio-group`       | One choice from a set                     | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/radio-group.md)       |
+| `SegmentedControlComponent` | `ui-segmented-control` | A compact row of choices                  | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/segmented-control.md) |
+| `SelectionListComponent`    | `ui-selection-list`    | A list of selectable items                | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/selection-list.md)    |
+| `FileUploadComponent`       | `ui-file-upload`       | Local file selection                      | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/file-upload.md)       |
+| `ActionMenuComponent`       | `ui-action-menu`       | A menu of actions                         | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/action-menu.md)       |
+| `TextAreaComponent`         | `ui-text-area`         | Multiline text with optional highlighting | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/text-area.md)         |
+| `RichTextEditorComponent`   | `ui-rich-text-editor`  | Editing formatted HTML                    | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/rich-text-editor.md)  |
+| `PdfViewerComponent`        | `ui-pdf-viewer`        | An embedded PDF preview                   | [API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/pdf-viewer.md)        |
 
-## Choosing an import
+Each API page covers the component’s inputs, outputs, payloads, and public members. The same Markdown files are included in the npm package under `docs/api`. [Browse the complete API](https://github.com/Abhilash-A-S/angular-ui-controls/blob/develop/projects/ui-controls/docs/api/README.md)
 
-Use `angular-ui-controls/forms` for `TextInputComponent` and `SearchableSelectComponent`. The forms entry point does not import the date adapters or CKEditor. The root entry point continues to export all 23 controls. npm installs the full package's required peers in both cases.
+### Select controls
 
-## PDF viewer
+For options shaped like `{ id: 1, name: 'Engineering' }`, set `labelKey="name"` and `valueKey="id"`. Use `[grouped]="true"`, `groupLabelKey`, and `groupChildrenKey` for grouped advanced-select data. Set `[multiple]="true"` for multi-selection. `[itemSize]` sets the fixed virtual row height in pixels.
 
-Pass a PDF URL from a source your application trusts. The viewer accepts HTTPS, HTTP, same-origin or other relative URLs resolved against the host application's base URL, and blob URLs created by the host. It embeds the URL in an iframe without a sandbox and does not verify the response type or content. Validate any URLs supplied by users or external data before passing them to the viewer. If your application creates a blob URL, revoke it when the preview is no longer needed.
+### Rich-text editor
 
-## Rich-text editor
+Add `node_modules/ckeditor5/ckeditor5.css` to your application's global styles. The control reads and writes HTML strings. Configure `[licenseKey]` for your CKEditor usage. CKEditor is licensed separately from this library. [CKEditor licensing](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html)
 
-Import `RichTextEditorComponent` from the root entry point and include `ckeditor5/ckeditor5.css` in your application's global styles. Bind an HTML string using Angular Forms or `[(value)]`. The demo's **Save draft** button stores that HTML in browser storage and restores it on reload. A production application supplies its own persistence.
+### PDF viewer
 
-```html
-<ui-rich-text-editor inputId="notes" [(ngModel)]="notesHtml" [licenseKey]="editorLicenseKey" />
-```
+Pass a trusted document URL through `[pdfUrl]`. Supported schemes are HTTP, HTTPS, and blob. Relative paths resolve against your app's base URL. The viewer embeds the URL in an unsandboxed iframe and does not validate the response as a PDF.
 
-The demo uses the CKEditor license setting `GPL`. Configure your host's CKEditor license key for your deployment. Check the CKEditor license terms separately from the library's MIT license. If loading fails, subscribe to `editorLoadFailed` for the original error. Multiple installed copies of CKEditor core can cause `ckeditor-duplicated-modules`. The workspace lockfile resolves one copy.
+## Source and support
 
-## Select API
+- [Source code and playground setup](https://github.com/Abhilash-A-S/angular-ui-controls)
+- [Report an issue](https://github.com/Abhilash-A-S/angular-ui-controls/issues)
 
-| Purpose                             | Preferred API                                    | Compatibility                                                     |
-| ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
-| Raw form value                      | `[(ngModel)]`, reactive forms, or `[(value)]`    | Existing event-specific payloads remain available.                |
-| Group advanced options              | `[grouped]`, `groupLabelKey`, `groupChildrenKey` | `isGroupingEnabled` forwards to the same setting.                 |
-| Show the search toggle-all checkbox | `showToggleAllCheckbox`                          | `showSearchCheckbox` also enables it.                             |
-| Include a selectable “All” item     | `enableAllOption` on advanced select             | This controls the list item independently of the search checkbox. |
-| Select event metadata               | `value`, `fieldName`                             | `modelValue`, `textFieldName` carry the same event values.        |
-| Panel state                         | `panelOpenChange.isOpen`                         | `selectionChange` on the panel event also carries the boolean.    |
+## License
 
-For grouped data choose `labelKey` and `valueKey` for the children. Use `displayFields` and `layoutMode` for option presentation, `hiddenKey` for filtering, and `serverSideSearch` with `searchTextChange` when the host provides filtered options.
-
-## Browser checks
-
-Run `npm test`, `npx playwright-core install chromium`, and `npm run test:browser`. Set `UI_BROWSER_EXECUTABLE` to use an existing browser executable. Run `npm run verify:consumer -- --browser` for a strict npm install, a lightweight production build and browser tests against the installed package. The browser suite exercises desktop and mobile viewports, keyboard actions, accessibility checks, virtual scrolling, and saving formatted editor content. Physical screen-reader testing is a separate manual check.
+MIT. Third-party dependencies retain their own licenses.

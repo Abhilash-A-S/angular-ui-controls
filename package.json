@@ -1,6 +1,6 @@
 {
   "name": "angular-ui-controls-workspace",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.4",
   "private": true,
   "scripts": {
     "start": "ng serve demo --port 6006",
