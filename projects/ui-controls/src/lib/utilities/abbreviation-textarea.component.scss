@@ -24,7 +24,8 @@ textarea,
 textarea {
   position: relative;
   display: block;
-  resize: vertical;
+  resize: none;
+  overflow-y: auto;
   background: transparent;
   color: inherit;
   outline: none;

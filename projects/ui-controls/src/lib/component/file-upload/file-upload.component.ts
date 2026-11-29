@@ -15,9 +15,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiUtilitiesModule } from '../../utilities';
-import { UiIconsService } from '../../services/ui-icons.service';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import { UiIconsService } from 'angular-ui-controls/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-file-upload',

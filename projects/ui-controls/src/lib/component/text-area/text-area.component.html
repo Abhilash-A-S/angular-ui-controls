@@ -8,6 +8,8 @@
     }
     @if (useAbbreviationHighlight) {
       <ui-abbreviation-textarea
+        [accessibleLabel]="label | translate"
+        [required]="required"
         [preventCopy]="preventCopyPasteCut"
         [preventCut]="preventCopyPasteCut"
         [preventPaste]="preventCopyPasteCut"

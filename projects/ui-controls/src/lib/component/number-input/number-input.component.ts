@@ -13,7 +13,7 @@ import { FormsModule, NgControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiUtilitiesModule } from '../../utilities';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
 import {
   NumberInputModelChangeEvent,
   NumberInputInputEvent,
@@ -24,7 +24,7 @@ import {
   NumberInputKeyEnterEvent,
   NumberInputFieldInfo,
 } from './number-input.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-number-input',

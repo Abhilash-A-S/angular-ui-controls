@@ -13,8 +13,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, NgControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { UiUtilitiesModule } from '../../utilities';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-time-input',

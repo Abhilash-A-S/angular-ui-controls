@@ -16,8 +16,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiIconsService } from '../../services/ui-icons.service';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { UiIconsService } from 'angular-ui-controls/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 import {
   SearchInputBlurEvent,
   SearchInputClickEvent,
@@ -29,7 +29,7 @@ import {
   SearchInputKeyupEvent,
   SearchInputModelChangeEvent,
 } from './search-input.interface';
-import { UiUtilitiesModule } from '../../utilities';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-search-input',

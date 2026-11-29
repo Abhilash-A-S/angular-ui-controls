@@ -202,3 +202,55 @@ test('file upload: selection and clearing update the canonical form value', () =
   assert.equal(input.value, '');
   assert.deepEqual(values, [files, null]);
 });
+
+test('required radio error and styling follow the selected option', async () => {
+  const fixture = create(ui.RadioButtonComponent, {
+    inputId: 'answer',
+    options: [0, false, ''],
+    required: true,
+    errorMessage: 'Choose an answer',
+  });
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const host = fixture.nativeElement;
+  assert.ok(host.querySelector('.required-text'));
+  assert.match(host.textContent, /Choose an answer/);
+  const radios = host.querySelectorAll('input[type=radio]');
+  for (const [index, value] of [0, false, ''].entries()) {
+    radios[index].click();
+    await fixture.whenStable();
+    assert.equal(fixture.componentInstance.value, value);
+    assert.equal(host.querySelector('.required-text'), null);
+    assert.doesNotMatch(host.textContent, /Choose an answer/);
+  }
+  fixture.componentRef.setInput('value', null);
+  fixture.detectChanges();
+  assert.match(host.textContent, /Choose an answer/);
+});
+
+for (const name of ['SearchableSelect', 'AdvancedSelect']) {
+  for (const multiple of [false, true]) {
+    test(`${name}: clear button follows the selection in multiple=${multiple} mode`, async () => {
+      const fixture = create(ui[`${name}Component`], {
+        inputId: 'choice',
+        multiple,
+        showClearIcon: true,
+      });
+      const button = () => fixture.nativeElement.querySelector('button[matSuffix]');
+      for (const value of [0, false]) {
+        fixture.componentRef.setInput('value', multiple ? [value] : value);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        assert.ok(button());
+        button().click();
+        await fixture.whenStable();
+        assert.deepEqual(fixture.componentInstance.value, multiple ? [] : null);
+        assert.equal(button(), null);
+      }
+      fixture.componentRef.setInput('value', multiple ? [1] : 1);
+      fixture.componentRef.setInput('showClearIcon', false);
+      fixture.detectChanges();
+      assert.equal(button(), null);
+    });
+  }
+}

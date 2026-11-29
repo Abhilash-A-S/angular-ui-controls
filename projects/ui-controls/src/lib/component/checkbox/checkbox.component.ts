@@ -15,7 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { CheckboxFieldInfo, CheckboxInputChangeEvent } from './checkbox.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-checkbox',
@@ -121,11 +121,18 @@ export class CheckboxComponent extends BaseControlValueAccessor<boolean> {
    * Internal model bound to checkbox
    * @type boolean
    */
-  get inputModelValue(): boolean {
+  get isChecked(): boolean {
     return !!this.value;
   }
-  set inputModelValue(val: boolean) {
+  set isChecked(val: boolean) {
     this.value = val;
+  }
+  /** @deprecated Use isChecked for direct component access. */
+  get inputModelValue(): boolean {
+    return this.isChecked;
+  }
+  set inputModelValue(value: boolean) {
+    this.isChecked = value;
   }
 
   /**
@@ -133,10 +140,10 @@ export class CheckboxComponent extends BaseControlValueAccessor<boolean> {
    * @type boolean
    */
   get modelValue(): boolean {
-    return this.inputModelValue;
+    return this.isChecked;
   }
   set modelValue(val: boolean) {
-    this.inputModelValue = val;
+    this.isChecked = val;
   }
 
   constructor(
@@ -157,7 +164,7 @@ export class CheckboxComponent extends BaseControlValueAccessor<boolean> {
     }
     return {
       ...(inputRef && { inputRef: inputRef }),
-      modelValue: this.inputModelValue,
+      modelValue: this.isChecked,
       textFieldName: this.fieldName,
     };
   }

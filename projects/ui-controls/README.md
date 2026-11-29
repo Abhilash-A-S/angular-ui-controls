@@ -4,19 +4,21 @@ Reusable Angular 20 controls with `ui-` selectors, Angular Forms support, and lo
 
 **Release candidate — not yet published.** Package: `angular-ui-controls`. This build includes compatibility bindings and regression tests. It is not a claim of complete production certification.
 
+The source demo includes all 23 main controls.
+
 ## Install the packaged library
 
-In an Angular 20 application, install the included tarball:
+From the source workspace, run `npm ci` and `npm run pack:library` to generate the tarball in the workspace root. Then install it from your Angular 20 application:
 
 ```bash
-npm install /path/to/angular-ui-controls-0.1.0-rc.1.tgz
+npm install /path/to/angular-ui-controls-0.1.0-rc.2.tgz
 ```
 
-After publication, use `npm install angular-ui-controls@next` for the candidate. The package declares its Angular Material, translation, date, selection, mentions, and editor peer dependencies. Configure a Material theme, animations and translations in the host application. Built-in icons are bundled. Consumer-supplied menu/option SVG icons require host registration. Some legacy layouts use utility CSS classes; supply equivalent styles in the host.
+After publication, use `npm install angular-ui-controls@next` for the candidate. The package declares its Angular Material, translation, date, selection, mentions, and editor peer dependencies. Configure a Material theme, animations and translations in the host application. Built-in icons are bundled. Consumer-supplied menu/option SVG icons require host registration. The controls include their layout, spacing and alignment styles. Bootstrap is optional.
 
 ```ts
 import { FormsModule } from '@angular/forms';
-import { TextInputComponent } from 'angular-ui-controls';
+import { TextInputComponent } from 'angular-ui-controls/forms';
 // Add both to your standalone component's imports.
 ```
 
@@ -28,7 +30,7 @@ Reactive Forms bindings are also supported. For use outside Angular Forms, prefe
 
 ## Naming and compatibility
 
-- `value` / `valueChange` are the canonical raw-value bindings. Existing `modelValue`, `inputModelValue`, `checked`, and event bindings remain available where originally declared.
+- `value` / `valueChange` are the canonical raw-value bindings. Existing Angular inputs and outputs retain their names. The deprecated `inputModelValue` accessors forward direct component-instance reads and writes.
 - Prefer `ui-radio-group` / `RadioGroupComponent`; `ui-radio-button` / `RadioButtonComponent` remain compatible.
 - Prefer `SegmentOption` and `LanguageService`; existing exports remain available.
 - Textarea focus state is `isFocused`; counters use `characterCount`, `remainingCharacters` and `shouldShowRemainingCharacters`.
@@ -37,8 +39,33 @@ Reactive Forms bindings are also supported. For use outside Angular Forms, prefe
 - Number-input user edits now emit `number | null`. Password entry preserves leading spaces.
 - Date controls use the Moment date adapter; existing adapter-dependent values are preserved. Search-filter values retain `{searchVal, selectVal}` for compatibility.
 
-## Before a stable release
+## Choosing an import
 
-The remaining release gates are real-browser coverage for all controls (including virtual-scroll selections and editor integration), strict TypeScript/template adoption, and removal of remaining host-specific utility CSS assumptions. The rich-text editor uses CKEditor 5 version 49.1+ and loads only when used. Import `ckeditor5/ckeditor5.css` in your application styles. Set its `licenseKey` according to your CKEditor license; the default is `GPL`. Its browser integration and applicable license still need review. Third-party dependencies retain their own licenses.
+Use `angular-ui-controls/forms` for `TextInputComponent` and `SearchableSelectComponent`. The forms entry point does not import the date adapters or CKEditor. The root entry point continues to export all 23 controls. npm installs the full package's required peers in both cases.
 
-Some legacy advanced-select flags and event payload names remain for compatibility; do not advertise the API as fully normalized yet. The current tests cover targeted regressions, not every input/output combination. PDF URLs are restricted to HTTP(S) and blob schemes; only supply document origins trusted by your application.
+## Rich-text editor
+
+Import `RichTextEditorComponent` from the root entry point and include `ckeditor5/ckeditor5.css` in your application's global styles. Bind an HTML string using Angular Forms or `[(value)]`. The demo's **Save draft** button stores that HTML in browser storage and restores it on reload. A production application supplies its own persistence.
+
+```html
+<ui-rich-text-editor inputId="notes" [(ngModel)]="notesHtml" [licenseKey]="editorLicenseKey" />
+```
+
+The demo uses the CKEditor license setting `GPL`. Configure your host's CKEditor license key for your deployment. Check the CKEditor license terms separately from the library's MIT license. If loading fails, subscribe to `editorLoadFailed` for the original error. Multiple installed copies of CKEditor core can cause `ckeditor-duplicated-modules`. The workspace lockfile resolves one copy.
+
+## Select API
+
+| Purpose                             | Preferred API                                    | Compatibility                                                     |
+| ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
+| Raw form value                      | `[(ngModel)]`, reactive forms, or `[(value)]`    | Existing event-specific payloads remain available.                |
+| Group advanced options              | `[grouped]`, `groupLabelKey`, `groupChildrenKey` | `isGroupingEnabled` forwards to the same setting.                 |
+| Show the search toggle-all checkbox | `showToggleAllCheckbox`                          | `showSearchCheckbox` also enables it.                             |
+| Include a selectable “All” item     | `enableAllOption` on advanced select             | This controls the list item independently of the search checkbox. |
+| Select event metadata               | `value`, `fieldName`                             | `modelValue`, `textFieldName` carry the same event values.        |
+| Panel state                         | `panelOpenChange.isOpen`                         | `selectionChange` on the panel event also carries the boolean.    |
+
+For grouped data choose `labelKey` and `valueKey` for the children. Use `displayFields` and `layoutMode` for option presentation, `hiddenKey` for filtering, and `serverSideSearch` with `searchTextChange` when the host provides filtered options.
+
+## Browser checks
+
+Run `npm test`, `npx playwright-core install chromium`, and `npm run test:browser`. Set `UI_BROWSER_EXECUTABLE` to use an existing browser executable. Run `npm run verify:consumer -- --browser` for a strict npm install, a lightweight production build and browser tests against the installed package. The browser suite exercises desktop and mobile viewports, keyboard actions, accessibility checks, virtual scrolling, and saving formatted editor content. Physical screen-reader testing is a separate manual check.

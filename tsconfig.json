@@ -11,7 +11,11 @@
     "skipLibCheck": true,
     "strict": true,
     "lib": ["ES2022", "DOM"],
-    "paths": { "angular-ui-controls": ["dist/ui-controls"] }
+    "paths": {
+      "angular-ui-controls": ["dist/ui-controls"],
+      "angular-ui-controls/forms": ["dist/ui-controls/forms"],
+      "angular-ui-controls/text-input": ["dist/ui-controls/text-input"]
+    }
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

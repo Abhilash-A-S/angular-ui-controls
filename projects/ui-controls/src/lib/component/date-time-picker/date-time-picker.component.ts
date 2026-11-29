@@ -18,7 +18,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
 import { AutoPopulateCurrentDateDirective } from '../../directive/auto-populate-current-date.directive';
-import { UiIconsService } from '../../services/ui-icons.service';
+import { UiIconsService } from 'angular-ui-controls/forms';
 import {
   NgxMatDatepickerActions,
   NgxMatDatepickerApply,
@@ -29,7 +29,7 @@ import {
 } from '@ngxmc/datetime-picker';
 import { MatMomentDateModule, provideMomentDateAdapter } from '@angular/material-moment-adapter';
 import { MAT_DATE_FORMATS } from '@angular/material/core';
-import { DATE_TIME_FORMATS } from '../../utilities';
+import { DATE_TIME_FORMATS } from 'angular-ui-controls/forms';
 import moment from 'moment';
 import {
   DateTimePickerBlurEvent,
@@ -43,7 +43,7 @@ import {
   DateTimePickerKeyupEvent,
   DateTimePickerModelChangeEvent,
 } from './date-time-picker.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-date-time-picker',

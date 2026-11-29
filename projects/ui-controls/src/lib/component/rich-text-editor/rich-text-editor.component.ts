@@ -11,7 +11,6 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
 
 import { RichTextEditorService } from './rich-text-editor.service';
 import RichTextEditorImageUpload from './rich-text-editor-image-upload';
@@ -20,7 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { LibraryCommonService } from '../../services/library-common.service';
 import { Language } from '../../models/language-model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 import { NgControl } from '@angular/forms';
 
 @Component({
@@ -40,6 +39,11 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
   /** CKEditor decoupled editor reference */
   public decoupledEditor: any;
   public editorLoadError = false;
+  reportError(error: unknown): void {
+    this.editorLoadError = true;
+    this.editorLoadFailed.emit(error);
+    this.changeDetectorRef.markForCheck();
+  }
   @Output() editorLoadFailed = new EventEmitter<unknown>();
 
   /** Injected text editor configuration service */
@@ -108,7 +112,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * Marks this control as required in its existing template; parent-form validators remain separately configured.
    * @default false
    * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() required: boolean = false;
 
@@ -116,7 +119,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * Hint text or translation key displayed while the control is empty.
    * @default ''
    * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() placeholder: string = '';
 
@@ -124,7 +126,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * Requests the existing read-only behavior without disabling the parent form control.
    * @default false
    * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() readonly: boolean = false;
 
@@ -162,7 +163,7 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
     this.editorConfig.placeholder = this.placeholder;
     this.editorConfig.licenseKey = this.licenseKey;
     if (typeof window !== 'undefined') {
-      import('ckeditor5')
+      import('./editor-build')
         .then((editor) => {
           if (this.destroyRef.destroyed) return;
           this.editorConfig.plugins = [
@@ -195,9 +196,7 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
         })
         .catch((error) => {
           if (this.destroyRef.destroyed) return;
-          this.editorLoadError = true;
-          this.editorLoadFailed.emit(error);
-          this.changeDetectorRef.markForCheck();
+          this.reportError(error);
         });
     }
     this.libraryCommonService
@@ -235,6 +234,7 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * @returns void
    */
   onReady(editor: any): void {
+    this.editorLoadError = false;
     editor.ui
       .getEditableElement()
       .parentElement.insertBefore(editor.ui.view.toolbar.element, editor.ui.getEditableElement());

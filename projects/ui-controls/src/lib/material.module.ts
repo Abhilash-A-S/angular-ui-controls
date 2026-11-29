@@ -1,4 +1,4 @@
-import { UiIconsService } from './services/ui-icons.service';
+import { UiIconsService } from 'angular-ui-controls/forms';
 import { NgModule, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; // For ngModel (template-driven forms)

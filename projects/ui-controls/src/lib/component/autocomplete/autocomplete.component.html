@@ -17,7 +17,7 @@
       [required]="required"
       (ngModelChange)="modelValueChange()"
       [attr.maxLength]="maxLength > 0 ? maxLength : null"
-      aria-required="true"
+      [attr.aria-required]="required"
       (focus)="focusChange()"
       (blur)="blurChange()"
       placeholder="{{ placeholder | translate }}"

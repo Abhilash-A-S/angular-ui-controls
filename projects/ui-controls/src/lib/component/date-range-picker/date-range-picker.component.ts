@@ -21,7 +21,7 @@ import {
   MatDateRangePicker,
 } from '@angular/material/datepicker';
 import { MatMomentDateModule, provideMomentDateAdapter } from '@angular/material-moment-adapter';
-import { DATE_FORMATS, UiUtilitiesModule } from '../../utilities';
+import { DATE_FORMATS, UiUtilitiesModule } from 'angular-ui-controls/forms';
 import {
   DateRangeBlurEvent,
   DateRangeChangeEvent,
@@ -35,7 +35,7 @@ import {
   DateRangeModelChangeEvent,
   DateType,
 } from './date-range.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-date-range-picker', // Component selector

@@ -11,7 +11,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatRadioModule } from '@angular/material/radio';
+import { MatRadioChange, MatRadioModule } from '@angular/material/radio';
 import { TranslateModule } from '@ngx-translate/core';
 import {
   RadioButtonFieldInfo,
@@ -19,7 +19,7 @@ import {
   RadioButtonModelChangeEvent,
   RadioButtonOption,
 } from './radio-button.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-radio-group, ui-radio-button',
@@ -117,29 +117,29 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
   @Output() inputChanged: EventEmitter<RadioButtonInputEvent> =
     new EventEmitter<RadioButtonInputEvent>();
 
-  /** Internal model bound to mat-radio-group */
-  get inputModelValue(): any {
-    return this.value;
-  }
-  set inputModelValue(val: any) {
-    this.value = val;
-  }
-
   /**
    * Internal model getter/setter backed by the shared control value.
    */
   get modelValue(): any {
-    return this.inputModelValue;
+    return this.value;
   }
-  set modelValue(modelvalue: any) {
-    if (modelvalue && this.valueKey) {
-      this.inputModelValue =
-        modelvalue != null && typeof modelvalue === 'object' && this.valueKey in modelvalue
-          ? modelvalue[this.valueKey]
-          : modelvalue;
+  set modelValue(newValue: any) {
+    if (newValue && this.valueKey) {
+      this.value =
+        newValue != null && typeof newValue === 'object' && this.valueKey in newValue
+          ? newValue[this.valueKey]
+          : newValue;
     } else {
-      this.inputModelValue = modelvalue;
+      this.value = newValue;
     }
+  }
+
+  /** @deprecated Use value for direct component access. */
+  get inputModelValue(): any {
+    return this.value;
+  }
+  set inputModelValue(value: any) {
+    this.value = value;
   }
 
   constructor(
@@ -165,6 +165,11 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
     };
   }
 
+  public onGroupChange(event: MatRadioChange): void {
+    this.commitValue(event.value);
+    this.modelValueChange(event.value);
+  }
+
   /**
    * Emits when the selected radio value changes
    * @param modelChange - Updated selected value
@@ -177,7 +182,7 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
       index: this.options.findIndex(
         (radioOption) =>
           (this.valueKey ? (radioOption as Record<string, any>)[this.valueKey] : radioOption) ===
-          this.inputModelValue,
+          this.value,
       ),
     });
   }
@@ -213,11 +218,10 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
     if (this.valueKey) {
       return (
         this.options.find(
-          (radioOption) =>
-            (radioOption as Record<string, any>)[this.valueKey] === this.inputModelValue,
-        ) ?? this.inputModelValue
+          (radioOption) => (radioOption as Record<string, any>)[this.valueKey] === this.value,
+        ) ?? this.value
       );
     }
-    return this.inputModelValue;
+    return this.value;
   }
 }

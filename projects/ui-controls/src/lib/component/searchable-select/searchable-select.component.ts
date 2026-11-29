@@ -25,8 +25,9 @@ import { MatOption, MatSelect, MatSelectChange, MatSelectModule } from '@angular
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
-import { UiUtilitiesModule } from '../../utilities';
-import { UiIconsService } from '../../services/ui-icons.service';
+import { EllipsisTooltipDirective } from 'angular-ui-controls/text-input';
+import { SearchFilterPipe } from 'angular-ui-controls/text-input';
+import { UiIconsService } from 'angular-ui-controls/text-input';
 import {
   SearchableSelectOption,
   SearchableSelectToggleAllEvent,
@@ -36,8 +37,7 @@ import {
   SearchableSelectOptionClickEvent,
 } from './searchable-select.interface';
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { IsEmptyPipe } from './is-empty.pipe';
+import { BaseControlValueAccessor } from 'angular-ui-controls/text-input';
 
 @Component({
   selector: 'ui-searchable-select',
@@ -52,9 +52,9 @@ import { IsEmptyPipe } from './is-empty.pipe';
     MatTooltipModule,
     TranslateModule,
     NgxMatSelectSearchModule,
-    UiUtilitiesModule,
+    EllipsisTooltipDirective,
+    SearchFilterPipe,
     ScrollingModule,
-    IsEmptyPipe,
   ],
   templateUrl: './searchable-select.component.html',
   styleUrl: './searchable-select.component.scss',
@@ -222,14 +222,14 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   public searchText: string = '';
 
   private _modelValueTracker = signal<any>(null);
-  private _internalModelValue: any = null;
+  private _selectedValue: any = null;
 
   private isBlankValue(value: unknown): boolean {
     return value === null || value === undefined || value === '';
   }
 
   public get hasSelectedValue(): boolean {
-    const value = this._internalModelValue;
+    const value = this._selectedValue;
     if (Array.isArray(value)) {
       return value.length > 0;
     }
@@ -237,11 +237,11 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   }
 
   /** Internal model bound to mat-select */
-  public get inputModelValue(): any {
-    return this._internalModelValue;
+  public get selectedValue(): any {
+    return this._selectedValue;
   }
-  public set inputModelValue(value: any) {
-    this._internalModelValue = value;
+  public set selectedValue(value: any) {
+    this._selectedValue = value;
     // Filter out "All" for the external form control value
     let cleanValue = value;
     if (this.multiple && Array.isArray(value)) {
@@ -251,6 +251,13 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
       this.value = cleanValue;
     }
     this._modelValueTracker.set(value);
+  }
+  /** @deprecated Use selectedValue for direct component access. */
+  get inputModelValue(): any {
+    return this.selectedValue;
+  }
+  set inputModelValue(value: any) {
+    this.selectedValue = value;
   }
 
   public internalSelectList: any[] = [];
@@ -263,13 +270,13 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
    * Internal model getter/setter backed by the shared control value.
    */
   get modelValue(): any {
-    return this.inputModelValue;
+    return this.selectedValue;
   }
-  set modelValue(modelvalue: any) {
+  set modelValue(newValue: any) {
     if (this.valueKey && !this.multiple) {
-      this.inputModelValue = modelvalue?.[this.valueKey] ?? modelvalue;
+      this.selectedValue = newValue?.[this.valueKey] ?? newValue;
     } else {
-      this.inputModelValue = modelvalue;
+      this.selectedValue = newValue;
       this.syncMultiSelectModel();
     }
   }
@@ -436,7 +443,7 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     super(ngControl, changeDetectorRef);
     // Computed signal that recalculates whenever:
     // - virtualOptions change
-    // - inputModelValue changes
+    // - selectedValue changes
     this.hiddenOptions = computed(() => {
       // Create a Set of currently rendered option values
       // This makes lookup O(1) when checking if a value exists
@@ -475,11 +482,11 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     // 1. Call the base implementation to update this._value
     super.writeValue(value);
     // 2. Initialize internal value
-    this._internalModelValue = value;
+    this._selectedValue = value;
     // 3. Sync "All" option if needed
     this.syncMultiSelectModel();
     // 4. Keep your signal tracker in sync so hiddenOptions computes properly
-    this._modelValueTracker.set(this._internalModelValue);
+    this._modelValueTracker.set(this._selectedValue);
   }
   trackByFn = (index: number, item: any): any => {
     return this.valueKey && item ? item[this.valueKey] : (item?.id ?? item);
@@ -490,10 +497,10 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
       const val1 =
         typeof option1 === 'object'
           ? option1 === ''
-            ? this.modelValue[this.valueKey]
+            ? this.selectedValue[this.valueKey]
             : option1[this.valueKey]
           : option1 === ''
-            ? this.inputModelValue
+            ? this.selectedValue
             : option1;
       const val2 = typeof option2 === 'object' ? option2[this.valueKey] : option2;
       return val1 === val2;
@@ -505,22 +512,25 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     if (this.effectiveId) {
       inputRef = typeof document === 'undefined' ? null : document.getElementById(this.effectiveId);
     }
+    const value = this.multiple
+      ? (Array.isArray(this.selectedValue) ? this.selectedValue : []).filter(
+          (selectionOption: any) => !this.compareObjects(selectionOption, this._allOptionObj),
+        )
+      : this.getSelectedModelValue(this.selectedValue);
     return {
       ...(inputRef && { inputRef }),
-      modelValue: this.multiple
-        ? (Array.isArray(this.inputModelValue) ? this.inputModelValue : []).filter(
-            (selectionOption: any) => !this.compareObjects(selectionOption, this._allOptionObj),
-          )
-        : this.getSelectedModelValue(this.inputModelValue),
+      value,
+      modelValue: value,
+      fieldName: this.fieldName,
       textFieldName: this.fieldName,
     };
   }
   getSelectedModelValue(selectedValue: any) {
-    if (!this.options) return selectedValue ?? this.inputModelValue;
+    if (!this.options) return selectedValue ?? this.selectedValue;
     return (
       this.options.find(
         (selectionItem) => (selectionItem as Record<string, any>)[this.valueKey] === selectedValue,
-      ) ?? this.inputModelValue
+      ) ?? this.selectedValue
     );
   }
 
@@ -535,14 +545,14 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
       const emittedSelection = this.multiSelectInternalList.filter(
         (item) => !this.compareObjects(item, this._allOptionObj),
       );
-      this.inputModelValue = [...this.multiSelectInternalList];
+      this.selectedValue = [...this.multiSelectInternalList];
       this.multiSelectInternalList = [];
       this.selectionChange.emit({
         ...this.fieldInfo(),
         selectionChange: { value: emittedSelection, source: event.source as any },
       });
     } else {
-      this.inputModelValue = event.value;
+      this.selectedValue = event.value;
       this.selectionChange.emit({
         ...this.fieldInfo(),
         selectionChange: event,
@@ -560,9 +570,9 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   public toggleSelectAll(selectAllValue: boolean): void {
     if (this.disabled || this.readonly) return;
     if (this.multiple && selectAllValue) {
-      this.inputModelValue = [...this.internalSelectList];
+      this.selectedValue = [...this.internalSelectList];
     } else {
-      this.inputModelValue = [];
+      this.selectedValue = [];
     }
     this.commitValue();
     this.selectAllChange.emit({
@@ -599,6 +609,7 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   public openedChange(opened: boolean): void {
     this.panelOpenChange.emit({
       ...this.fieldInfo(),
+      isOpen: opened,
       selectionChange: opened,
     });
   }
@@ -661,15 +672,15 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   }
   getTriggerText(): string {
     if (this.multiple) {
-      if (Array.isArray(this.inputModelValue) && this.inputModelValue.length > 0) {
-        const isAllSelected = this.inputModelValue.find((item) =>
+      if (Array.isArray(this.selectedValue) && this.selectedValue.length > 0) {
+        const isAllSelected = this.selectedValue.find((item) =>
           this.compareObjects(item, this._allOptionObj),
         );
 
         if (isAllSelected) {
           return this.labelKey ? this._allOptionObj[this.labelKey] : 'All';
         } else {
-          return this.inputModelValue
+          return this.selectedValue
             .map(
               (options: any) =>
                 this.modelNameMapping.get(options[this.valueKey] ?? options) ?? options,
@@ -681,10 +692,10 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     }
 
     return (
-      this.modelNameMapping.get(this.inputModelValue as string) ||
-      this.inputModelValue?.[this.labelKey] ||
+      this.modelNameMapping.get(this.selectedValue as string) ||
+      this.selectedValue?.[this.labelKey] ||
       '' ||
-      String(this.inputModelValue ?? '')
+      String(this.selectedValue ?? '')
     );
   }
   ngOnChanges(changes: SimpleChanges): void {
@@ -761,14 +772,14 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
   }
 
   /**
-   * Ensures the inputModelValue incorporates or removes the "All" item automatically
+   * Ensures the selectedValue incorporates or removes the "All" item automatically
    * based on whether every single standard item has been selected or not.
    */
   private syncMultiSelectModel(): void {
     if (!this.multiple || !this.options?.length || !this.internalSelectList?.length) return;
-    if (!Array.isArray(this._internalModelValue)) return;
+    if (!Array.isArray(this._selectedValue)) return;
 
-    const currentRealItems = this._internalModelValue.filter(
+    const currentRealItems = this._selectedValue.filter(
       (item) => !this.compareObjects(item, this._allOptionObj),
     );
     const selectableCount = this.internalSelectList.filter(
@@ -776,11 +787,11 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     ).length;
 
     if (currentRealItems.length > 0 && currentRealItems.length === selectableCount) {
-      this._internalModelValue = [...this.internalSelectList];
-      this._modelValueTracker.set(this._internalModelValue);
+      this._selectedValue = [...this.internalSelectList];
+      this._modelValueTracker.set(this._selectedValue);
     } else {
-      this._internalModelValue = currentRealItems;
-      this._modelValueTracker.set(this._internalModelValue);
+      this._selectedValue = currentRealItems;
+      this._modelValueTracker.set(this._selectedValue);
     }
   }
 
@@ -798,7 +809,7 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
     const isChecking = event.source.selected;
     const isAllObj = this.compareObjects(option, this._allOptionObj);
 
-    let currentVal = Array.isArray(this.inputModelValue) ? [...this.inputModelValue] : [];
+    let currentVal = Array.isArray(this.selectedValue) ? [...this.selectedValue] : [];
     let baseItems = currentVal.filter((item) => !this.compareObjects(item, this._allOptionObj));
 
     if (isChecking) {
@@ -834,9 +845,9 @@ export class SearchableSelectComponent extends BaseControlValueAccessor<any> {
 
   clearSelect() {
     if (this.disabled || this.readonly) return;
-    this.inputModelValue = null;
+    this.selectedValue = null;
     if (this.multiple) {
-      this.inputModelValue = [];
+      this.selectedValue = [];
     }
     this.commitValue();
     this.selectionChange.emit({

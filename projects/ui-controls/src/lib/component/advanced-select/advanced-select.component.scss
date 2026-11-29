@@ -1,4 +1,20 @@
 @use '../../styles/utilities';
+@include utilities.layout(
+  'align-items-center',
+  'd-flex',
+  'flex-grow-0',
+  'flex-grow-1',
+  'flex-shrink-0',
+  'gap-1',
+  'gap-2',
+  'h-auto',
+  'justify-content-between',
+  'justify-content-end',
+  'm-0',
+  'rounded-pill',
+  'text-danger',
+  'text-truncate'
+);
 
 :host {
   width: 100%;
@@ -20,4 +36,9 @@
 
 .single-line-viewport {
   overflow-x: hidden;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
 }

@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { TextInputComponent } from './component/text-input/text-input.component';
+import { TextInputComponent } from 'angular-ui-controls/forms';
 import { TextAreaComponent } from './component/text-area/text-area.component';
 import { RichTextEditorComponent } from './component/rich-text-editor/rich-text-editor.component';
 import { CheckboxComponent } from './component/checkbox/checkbox.component';
@@ -9,11 +9,11 @@ import { DateTimePickerComponent } from './component/date-time-picker/date-time-
 import { DateRangePickerComponent } from './component/date-range-picker/date-range-picker.component';
 import { AutocompleteComponent } from './component/autocomplete/autocomplete.component';
 import { NumberInputComponent } from './component/number-input/number-input.component';
-import { SearchableSelectComponent } from './component/searchable-select/searchable-select.component';
+import { SearchableSelectComponent } from 'angular-ui-controls/forms';
 import { TimePickerComponent } from './component/time-picker/time-picker.component';
 import { PasswordInputComponent } from './component/password-input/password-input.component';
 import { SearchInputComponent } from './component/search-input/search-input.component';
-import { UiUtilitiesModule } from './utilities';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
 import { TimeInputComponent } from './component/time-input/time-input.component';
 import { AdvancedSelectComponent } from './component/advanced-select/advanced-select.component';
 import { SlideToggleComponent } from './component/slide-toggle/slide-toggle.component';

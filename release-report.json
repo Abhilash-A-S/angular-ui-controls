@@ -1,33 +1,29 @@
 {
-  "version": "0.1.0-rc.1",
-  "status": "release-candidate; not certified for production",
-  "source_base_commit": "9a2fe484c11473e025b0a8d6bb8ea9c9d3273bad",
-  "verified_on": "2026-11-13",
+  "version": "0.1.0-rc.2",
+  "status": "Release candidate",
+  "verified_on": "2026-11-28",
+  "published": false,
   "checks": {
-    "prettier": "passed",
-    "original_public_bindings_retained": 475,
     "utility_tests_passed": 5,
-    "component_tests_passed": 29,
-    "library_build": "passed",
-    "strict_typescript_and_templates": "passed",
-    "production_demo_build": "passed with CommonJS optimization warnings",
-    "npm_tarball_consumer_build": "passed; npm-installed tarball, reused installed peers, no TypeScript library paths",
-    "runtime_dependency_audit": {
-      "info": 0,
-      "low": 0,
-      "moderate": 0,
-      "high": 0,
-      "critical": 0,
-      "total": 0
-    },
-    "git_diff_check": "passed"
+    "component_tests_passed": 34,
+    "original_public_bindings_retained": 475,
+    "library_and_demo_build": "Passed",
+    "browser_workflows": "23 controls in Chromium and Firefox at 1280px and 390px; automated accessibility scan on the tested pages",
+    "editor": "CKEditor GPL configuration, bold formatting, model binding, browser draft save and reload",
+    "fresh_consumer": "Angular 20.3.35, npm strict peer install, production builds; all 23 browser workflows passed in Chromium at both sizes",
+    "publish_dry_run": "Passed"
   },
-  "remaining_release_gates": [
-    "Full browser, mobile, keyboard and screen-reader tests for every control",
-    "Browser validation of the CKEditor 49 integration and licensing configuration",
-    "Complete legacy API and payload normalization using compatibility aliases",
-    "Remove remaining utility CSS assumptions and review every unused legacy flag"
+  "bundle_initial_kB": {
+    "previous_eager": 706.41,
+    "current_eager": 617.27,
+    "current_viewport_deferred_select": 558.38,
+    "angular_warning_threshold": 500
+  },
+  "limits": [
+    "Mobile coverage used browser viewports. Manual testing with assistive technology and physical devices remains open.",
+    "The basic forms build excludes CKEditor and date modules. npm installs the required peer dependencies. Both measured configurations still trigger the 500 kB warning.",
+    "No commercial CKEditor key was available for testing.",
+    "Publishing requires an authenticated npm publisher."
   ],
-  "package_sha256": "f1f3768ab240dc87d958518368a702dc7a2f26e32b5183737a54d5a601039228",
-  "published": false
+  "package_sha256": "0897654e3b8e00d3446ebb995eb89c1544a6db9e157d5f62bb6ea51f417dcb91"
 }

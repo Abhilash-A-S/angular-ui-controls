@@ -9,3 +9,8 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
+}

@@ -26,7 +26,12 @@ import {
   TextInputKeyupEvent,
   TextInputModelChangeEvent,
 } from './text-input.interface';
-import { UiUtilitiesModule } from '../../utilities';
+import {
+  InputRulesDirective,
+  TrimLeadingSpaceDirective,
+  ArabicInputDirective,
+} from '../../utilities/input-utilities.directive';
+import { PreventClipboardDirective } from '../../directive/prevent-clipboard.directive';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -39,7 +44,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     MatInputModule,
     MatTooltipModule,
     TranslateModule,
-    UiUtilitiesModule,
+    InputRulesDirective,
+    TrimLeadingSpaceDirective,
+    ArabicInputDirective,
+    PreventClipboardDirective,
   ],
   templateUrl: './text-input.component.html',
   styleUrl: './text-input.component.scss',

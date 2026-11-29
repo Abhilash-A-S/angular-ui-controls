@@ -1,4 +1,5 @@
 @use '../../styles/utilities';
+@include utilities.layout('d-flex', 'me-1', 'text-danger');
 
 :host {
   width: 100%;
@@ -14,4 +15,9 @@
 
 .single-line-viewport {
   overflow-x: hidden;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
 }

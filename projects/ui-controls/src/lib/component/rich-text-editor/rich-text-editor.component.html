@@ -2,10 +2,12 @@
   <ckeditor
     [id]="effectiveId"
     [editor]="decoupledEditor"
+    [disableWatchdog]="true"
     [(ngModel)]="modelValue"
     [ngModelOptions]="{ standalone: true }"
     (ngModelChange)="commitValue()"
     (ready)="onReady($event)"
+    (error)="reportError($event)"
     [config]="editorConfig"
     (change)="onChangeHandler()"
     [disabled]="disabled || readonly"
@@ -16,4 +18,8 @@
 
 @if (editorLoadError) {
   <p role="alert">Unable to load the text editor.</p>
+}
+
+@if (required && !value && errorMessage) {
+  <p role="alert">{{ errorMessage }}</p>
 }

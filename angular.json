@@ -32,11 +32,7 @@
             "index": "projects/demo/src/index.html",
             "tsConfig": "projects/demo/tsconfig.app.json",
             "polyfills": ["zone.js"],
-            "styles": [
-              "@angular/material/prebuilt-themes/indigo-pink.css",
-              "projects/demo/src/styles.scss",
-              "ckeditor5/ckeditor5.css"
-            ]
+            "styles": ["projects/demo/src/styles.scss", "ckeditor5/ckeditor5.css"]
           }
         },
         "serve": {

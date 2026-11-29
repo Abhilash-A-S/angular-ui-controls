@@ -1,4 +1,4 @@
-<div [class.required-text]="required && !inputModelValue">
+<div [class.required-text]="required && !isChecked">
   <div class="d-flex gap-2">
     <div
       class="slide-toggle-container"
@@ -7,7 +7,7 @@
     >
       <mat-slide-toggle
         [id]="effectiveId"
-        [(ngModel)]="inputModelValue"
+        [(ngModel)]="isChecked"
         [ngModelOptions]="{ standalone: true }"
         [disabled]="disabled || preventToggleOnClick"
         [required]="required"
@@ -29,7 +29,7 @@
       }
     </div>
 
-    @if (required && errorMessage && !inputModelValue) {
+    @if (required && errorMessage && !isChecked) {
       <div>
         {{ errorMessage | translate }}
       </div>

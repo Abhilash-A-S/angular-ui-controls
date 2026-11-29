@@ -20,7 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiIconsService } from '../../services/ui-icons.service';
+import { UiIconsService } from 'angular-ui-controls/forms';
 import {
   SearchInputModelChangeEvent,
   SearchInputInputEvent,
@@ -32,7 +32,7 @@ import {
   SearchInputClickEvent,
   SearchInputInfo,
 } from '../search-input/search-input.interface';
-import { UiUtilitiesModule } from '../../utilities';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
 
 export interface SearchFilterValue {
   searchVal: string;
@@ -439,23 +439,30 @@ export class SearchFilterComponent implements ControlValueAccessor {
   }
 
   public set modelValue(val: string) {
-    const currentSelect = this.inputModelValue;
+    const currentSelect = this.selectedValue;
     this._value = {
       searchVal: val,
       selectVal: currentSelect,
     };
   }
 
-  public get inputModelValue(): any {
+  public get selectedValue(): any {
     return this._value?.selectVal ?? (this.multiple ? [] : null);
   }
 
-  public set inputModelValue(val: any) {
+  public set selectedValue(val: any) {
     const currentSearch = this.modelValue;
     this._value = {
       searchVal: currentSearch,
       selectVal: val,
     };
+  }
+  /** @deprecated Use selectedValue for direct component access. */
+  get inputModelValue(): any {
+    return this.selectedValue;
+  }
+  set inputModelValue(value: any) {
+    this.selectedValue = value;
   }
 
   /** Returns shared field information attached to all emitted events. */
@@ -584,7 +591,7 @@ export class SearchFilterComponent implements ControlValueAccessor {
 
   /** Clears select dropdown value */
   public clearSelect(): void {
-    this.inputModelValue = this.multiple ? [] : null;
+    this.selectedValue = this.multiple ? [] : null;
     this.commitValue();
     this.selectionChange.emit({
       ...this.fieldInfo(),

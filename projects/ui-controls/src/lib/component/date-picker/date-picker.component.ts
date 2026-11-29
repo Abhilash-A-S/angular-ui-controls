@@ -19,7 +19,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AutoPopulateCurrentDateDirective } from '../../directive/auto-populate-current-date.directive';
 import { MAT_DATE_FORMATS, MatNativeDateModule } from '@angular/material/core';
 import { MatMomentDateModule, provideMomentDateAdapter } from '@angular/material-moment-adapter';
-import { DATE_FORMATS } from '../../utilities';
+import { DATE_FORMATS } from 'angular-ui-controls/forms';
 import {
   DatePickerModelChangeEvent,
   DatePickerChangeEvent,
@@ -39,7 +39,7 @@ import {
 } from '@angular/material/datepicker';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import moment from 'moment';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-date-picker',

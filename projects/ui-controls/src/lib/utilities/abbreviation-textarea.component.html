@@ -11,6 +11,7 @@
   </div>
   <textarea
     #input
+    [attr.aria-label]="accessibleLabel || placeholder || 'Text'"
     [value]="value"
     [disabled]="disabled"
     [readOnly]="readOnly"

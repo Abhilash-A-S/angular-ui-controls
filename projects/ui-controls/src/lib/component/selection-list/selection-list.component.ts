@@ -15,13 +15,13 @@ import { MatListModule, MatSelectionListChange } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiUtilitiesModule } from '../../utilities';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
 import {
   SelectionListFieldInfo,
   SelectionListSelectionChangeEvent,
   SelectionListModelChangeEvent,
 } from './selection-list.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-selection-list',
@@ -142,22 +142,22 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
   @Output() modelChange: EventEmitter<SelectionListModelChangeEvent> =
     new EventEmitter<SelectionListModelChangeEvent>();
 
-  /** Internal model bound to selection list */
-  public get inputModelValue(): any {
-    return this.value;
-  }
-  public set inputModelValue(val: any) {
-    this.value = val;
-  }
-
   /**
    * Internal model getter/setter backed by the shared control value.
    */
   get modelValue(): any {
-    return this.inputModelValue;
+    return this.value;
   }
   set modelValue(val: any) {
-    this.inputModelValue = val;
+    this.value = val;
+  }
+
+  /** @deprecated Use value for direct component access. */
+  get inputModelValue(): any {
+    return this.value;
+  }
+  set inputModelValue(value: any) {
+    this.value = value;
   }
 
   constructor(
@@ -178,7 +178,7 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
     }
     return {
       ...(inputRef && { inputRef }),
-      modelValue: this.inputModelValue,
+      modelValue: this.value,
       textFieldName: this.fieldName,
     };
   }

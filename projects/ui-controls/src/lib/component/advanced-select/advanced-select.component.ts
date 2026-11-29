@@ -27,8 +27,8 @@ import { MatOption, MatSelect, MatSelectChange, MatSelectModule } from '@angular
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
-import { UiUtilitiesModule } from '../../utilities';
-import { UiIconsService } from '../../services/ui-icons.service';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import { UiIconsService } from 'angular-ui-controls/forms';
 import {
   SearchableSelectOption,
   SearchableSelectToggleAllEvent,
@@ -38,7 +38,7 @@ import {
   SearchableSelectOptionClickEvent,
 } from './advanced-select.interface';
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-advanced-select',
@@ -142,7 +142,6 @@ export class AdvancedSelectComponent
    * Requests the existing read-only behavior without disabling the parent form control.
    * @default false
    * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() readonly: boolean = false;
 
@@ -173,6 +172,7 @@ export class AdvancedSelectComponent
    * @type boolean
    * @renamedFrom showSearchCheckBox
    */
+  /** @deprecated Use showToggleAllCheckbox. */
   @Input() showSearchCheckbox: boolean = false;
 
   /**
@@ -219,7 +219,14 @@ export class AdvancedSelectComponent
    * @default false
    * @type boolean
    */
-  @Input() isGroupingEnabled: boolean = false;
+  @Input() grouped = false;
+  /** @deprecated Use grouped. */
+  @Input() get isGroupingEnabled(): boolean {
+    return this.grouped;
+  }
+  set isGroupingEnabled(value: boolean) {
+    this.grouped = value;
+  }
 
   /**
    * Property key for group label (defaults to '')
@@ -329,12 +336,17 @@ export class AdvancedSelectComponent
   private _modelValueTracker = signal<any>(null);
 
   /** Internal model bound to mat-select */
-  private _inputModelValue: any = null;
-  public get inputModelValue(): any {
-    return this._inputModelValue;
+  public get hasSelectedValue(): boolean {
+    const selection = this.selectedValue;
+    return Array.isArray(selection) ? selection.length > 0 : selection != null && selection !== '';
   }
-  public set inputModelValue(value: any) {
-    this._inputModelValue = value;
+
+  private _selectedValue: any = null;
+  public get selectedValue(): any {
+    return this._selectedValue;
+  }
+  public set selectedValue(value: any) {
+    this._selectedValue = value;
     let cleanValue = value;
     if (this.multiple && Array.isArray(value)) {
       cleanValue = value.filter((item) => !this.compareObjects(item, this._allOptionObj));
@@ -344,6 +356,13 @@ export class AdvancedSelectComponent
     }
     this._modelValueTracker.set(value);
   }
+  /** @deprecated Use selectedValue for direct component access. */
+  get inputModelValue(): any {
+    return this.selectedValue;
+  }
+  set inputModelValue(value: any) {
+    this.selectedValue = value;
+  }
 
   /**
    * Internal model getter/setter backed by the shared control value.
@@ -351,21 +370,21 @@ export class AdvancedSelectComponent
   get modelValue(): any {
     return this.value;
   }
-  set modelValue(modelvalue: any) {
-    this.value = modelvalue;
-    this.inputModelValue = modelvalue;
+  set modelValue(newValue: any) {
+    this.value = newValue;
+    this.selectedValue = newValue;
     if (this.valueKey) {
-      this.configureModelValue(modelvalue);
+      this.configureModelValue(newValue);
     }
     this.syncMultiSelectModel();
   }
 
-  override writeValue(modelvalue: any): void {
-    super.writeValue(modelvalue);
-    this._inputModelValue = modelvalue;
-    this._modelValueTracker.set(modelvalue);
+  override writeValue(newValue: any): void {
+    super.writeValue(newValue);
+    this._selectedValue = newValue;
+    this._modelValueTracker.set(newValue);
     if (this.valueKey) {
-      this.configureModelValue(modelvalue);
+      this.configureModelValue(newValue);
     }
     this.syncMultiSelectModel();
   }
@@ -472,7 +491,7 @@ export class AdvancedSelectComponent
     super(ngControl, changeDetectorRef);
     // Computed signal that recalculates whenever:
     // - virtualOptions change
-    // - inputModelValue changes
+    // - selectedValue changes
     this.hiddenOptions = computed(() => {
       // Create a Set of currently rendered option values
       // This makes lookup O(1) when checking if a value exists
@@ -512,10 +531,10 @@ export class AdvancedSelectComponent
       const val1 =
         typeof option1 === 'object'
           ? option1 === ''
-            ? this.modelValue?.[this.valueKey]
+            ? this.value?.[this.valueKey]
             : option1[this.valueKey]
           : option1 === ''
-            ? this.inputModelValue
+            ? this.selectedValue
             : option1;
       const val2 = typeof option2 === 'object' ? option2[this.valueKey] : option2;
       return val1 === val2;
@@ -551,35 +570,38 @@ export class AdvancedSelectComponent
     if (this.effectiveId) {
       inputRef = typeof document === 'undefined' ? null : document.getElementById(this.effectiveId);
     }
+    const value = this.multiple
+      ? Array.isArray(this.selectedValue)
+        ? this.selectedValue.filter(
+            (selectionOption: any) => !this.compareObjects(selectionOption, this._allOptionObj),
+          )
+        : this.selectedValue
+      : this.getSelectedModelValue(this.selectedValue);
     return {
-      ...(inputRef && { inputRef: inputRef }),
-      modelValue: this.multiple
-        ? Array.isArray(this.inputModelValue)
-          ? this.inputModelValue.filter(
-              (selectionOption: any) => !this.compareObjects(selectionOption, this._allOptionObj),
-            )
-          : this.inputModelValue
-        : this.getSelectedModelValue(this.inputModelValue),
+      ...(inputRef && { inputRef }),
+      value,
+      modelValue: value,
+      fieldName: this.fieldName,
       textFieldName: this.fieldName,
     };
   }
 
   getSelectedModelValue(selectedValue: any) {
-    const listToSearch = this.isGroupingEnabled
+    const listToSearch = this.grouped
       ? this.fullSelectableOptions?.length
         ? this.fullSelectableOptions
         : this.allSelectableOptions
       : this.allSelectableOptions?.length
         ? this.allSelectableOptions
         : this.options;
-    if (!listToSearch) return selectedValue ?? this.inputModelValue;
+    if (!listToSearch) return selectedValue ?? this.selectedValue;
     return (
       listToSearch.find((selectionItem) =>
         this.valueKey
           ? selectionItem[this.valueKey] === selectedValue ||
             selectionItem[this.valueKey] === selectedValue?.[this.valueKey]
           : selectionItem === selectedValue,
-      ) ?? this.inputModelValue
+      ) ?? this.selectedValue
     );
   }
 
@@ -594,13 +616,14 @@ export class AdvancedSelectComponent
       changes['displayFields'] ||
       changes['valueKey'] ||
       changes['hiddenKey'] ||
+      changes['grouped'] ||
       changes['isGroupingEnabled'] ||
       changes['groupLabelKey'] ||
       changes['groupChildrenKey']
     ) {
       this.updateInternalList();
-      if (this.valueKey && ![undefined, null].includes(this.inputModelValue)) {
-        this.configureModelValue(this.inputModelValue as MatSelectChange);
+      if (this.valueKey && ![undefined, null].includes(this.selectedValue)) {
+        this.configureModelValue(this.selectedValue as MatSelectChange);
       }
       this.syncMultiSelectModel();
     }
@@ -610,7 +633,7 @@ export class AdvancedSelectComponent
     this.allSelectableOptions = [];
     this.fullSelectableOptions = [];
 
-    if (this.isGroupingEnabled) {
+    if (this.grouped) {
       for (const group of (this.options || []) as any[]) {
         const rawChildren = (group?.[this.groupChildrenKey] || []) as any[];
         const children = rawChildren.filter((item) => !item?.[this.hiddenKey]);
@@ -675,7 +698,7 @@ export class AdvancedSelectComponent
   }
 
   public applyFilter(): void {
-    if (this.isGroupingEnabled) {
+    if (this.grouped) {
       this.rebuildGroupedList();
       return;
     }
@@ -702,25 +725,23 @@ export class AdvancedSelectComponent
   }
 
   private syncMultiSelectModel(): void {
-    const selectableList = this.isGroupingEnabled
-      ? this.fullSelectableOptions
-      : this.allSelectableOptions;
+    const selectableList = this.grouped ? this.fullSelectableOptions : this.allSelectableOptions;
     if (!this.multiple || !selectableList?.length) return;
-    if (!Array.isArray(this._inputModelValue)) return;
+    if (!Array.isArray(this._selectedValue)) return;
 
-    const currentRealItems = this._inputModelValue.filter(
+    const currentRealItems = this._selectedValue.filter(
       (item) => !this.compareObjects(item, this._allOptionObj),
     );
     const selectableCount = selectableList.length;
 
     if (currentRealItems.length > 0 && currentRealItems.length === selectableCount) {
-      this._inputModelValue = this.isGroupingEnabled
+      this._selectedValue = this.grouped
         ? [...this.fullSelectableOptions]
         : [...this.rawOptionsList];
-      this._modelValueTracker.set(this._inputModelValue);
+      this._modelValueTracker.set(this._selectedValue);
     } else {
-      this._inputModelValue = currentRealItems;
-      this._modelValueTracker.set(this._inputModelValue);
+      this._selectedValue = currentRealItems;
+      this._modelValueTracker.set(this._selectedValue);
     }
   }
 
@@ -733,8 +754,8 @@ export class AdvancedSelectComponent
       this.labelKey = this.displayFields[0];
     }
     this.updateInternalList();
-    if (![undefined, null].includes(this.inputModelValue) && this.valueKey) {
-      this.configureModelValue(this.inputModelValue as MatSelectChange);
+    if (![undefined, null].includes(this.selectedValue) && this.valueKey) {
+      this.configureModelValue(this.selectedValue as MatSelectChange);
     }
   }
 
@@ -751,15 +772,15 @@ export class AdvancedSelectComponent
   public getTriggerText(): string {
     const key = this.labelKey || (this.displayFields?.length ? this.displayFields[0] : '');
     if (this.multiple) {
-      if (Array.isArray(this.inputModelValue) && this.inputModelValue.length > 0) {
-        const isAllSelected = this.inputModelValue.find((item) =>
+      if (Array.isArray(this.selectedValue) && this.selectedValue.length > 0) {
+        const isAllSelected = this.selectedValue.find((item) =>
           this.compareObjects(item, this._allOptionObj),
         );
 
         if (isAllSelected) {
           return this.labelKey ? this._allOptionObj[this.labelKey] : 'All';
         } else {
-          return this.inputModelValue
+          return this.selectedValue
             .map((item: any) => {
               if (this.valueKey && item) {
                 const mapped = this.modelNameMapping.get(item[this.valueKey] ?? item);
@@ -773,16 +794,16 @@ export class AdvancedSelectComponent
       }
       return '';
     }
-    if (this.inputModelValue !== null && this.inputModelValue !== undefined) {
-      if (this.valueKey && this.inputModelValue) {
+    if (this.selectedValue !== null && this.selectedValue !== undefined) {
+      if (this.valueKey && this.selectedValue) {
         const lookupKey =
-          typeof this.inputModelValue === 'object'
-            ? this.inputModelValue[this.valueKey]
-            : this.inputModelValue;
+          typeof this.selectedValue === 'object'
+            ? this.selectedValue[this.valueKey]
+            : this.selectedValue;
         const mapped = this.modelNameMapping.get(lookupKey);
         if (mapped) return mapped;
       }
-      return (key ? this.inputModelValue?.[key] : this.inputModelValue) ?? '';
+      return (key ? this.selectedValue?.[key] : this.selectedValue) ?? '';
     }
     return '';
   }
@@ -791,11 +812,11 @@ export class AdvancedSelectComponent
    * Maps the incoming model value to a matching option
    * from the select list using the configured valueKey.
    *
-   * @param modelvalue - Incoming model value from parent
+   * @param newValue - Incoming model value from parent
    * @returns void
    */
-  public configureModelValue(modelvalue: any): void {
-    const candidateList = this.isGroupingEnabled
+  public configureModelValue(newValue: any): void {
+    const candidateList = this.grouped
       ? this.fullSelectableOptions?.length
         ? this.fullSelectableOptions
         : this.allSelectableOptions
@@ -803,23 +824,23 @@ export class AdvancedSelectComponent
         ? this.allSelectableOptions
         : this.options;
     if (this.multiple) {
-      if (Array.isArray(modelvalue)) {
-        const modelList = modelvalue.map((option) =>
+      if (Array.isArray(newValue)) {
+        const modelList = newValue.map((option) =>
           option && typeof option === 'object' && this.valueKey in option
             ? option[this.valueKey]
             : option,
         );
-        this.inputModelValue = candidateList.filter((option) =>
+        this.selectedValue = candidateList.filter((option) =>
           modelList.includes(option[this.valueKey]),
         );
       }
     } else {
-      this.inputModelValue =
+      this.selectedValue =
         candidateList.find(
           (selectionItem) =>
-            selectionItem[this.valueKey] === modelvalue ||
-            selectionItem[this.valueKey] === modelvalue?.[this.valueKey],
-        ) || this.inputModelValue;
+            selectionItem[this.valueKey] === newValue ||
+            selectionItem[this.valueKey] === newValue?.[this.valueKey],
+        ) || this.selectedValue;
     }
   }
 
@@ -851,17 +872,15 @@ export class AdvancedSelectComponent
     const isChecking = event.source.selected;
     const isAllObj = this.compareObjects(option, this._allOptionObj);
 
-    let currentVal = Array.isArray(this.inputModelValue) ? [...this.inputModelValue] : [];
+    let currentVal = Array.isArray(this.selectedValue) ? [...this.selectedValue] : [];
     let baseItems = currentVal.filter((item) => !this.compareObjects(item, this._allOptionObj));
 
-    const selectableList = this.isGroupingEnabled
-      ? this.fullSelectableOptions
-      : this.allSelectableOptions;
+    const selectableList = this.grouped ? this.fullSelectableOptions : this.allSelectableOptions;
     const selectableCount = selectableList.length;
 
     if (isChecking) {
       if (isAllObj) {
-        this.multiSelectInternalList = this.isGroupingEnabled
+        this.multiSelectInternalList = this.grouped
           ? [...this.fullSelectableOptions]
           : [...this.rawOptionsList];
       } else {
@@ -869,7 +888,7 @@ export class AdvancedSelectComponent
           baseItems.push(option);
         }
         if (baseItems.length === selectableCount) {
-          this.multiSelectInternalList = this.isGroupingEnabled
+          this.multiSelectInternalList = this.grouped
             ? [...this.fullSelectableOptions]
             : [...this.rawOptionsList];
         } else {
@@ -909,12 +928,12 @@ export class AdvancedSelectComponent
    */
   public toggleSelectAll(selectAllValue: boolean): void {
     if (this.disabled || this.readonly) return;
-    const selectable = this.isGroupingEnabled
+    const selectable = this.grouped
       ? this.fullSelectableOptions?.length
         ? [...this.fullSelectableOptions]
         : [...this.allSelectableOptions]
       : [...this.allSelectableOptions];
-    this.inputModelValue = selectAllValue ? selectable : [];
+    this.selectedValue = selectAllValue ? selectable : [];
     this.commitValue();
     this.selectAllChange.emit({
       ...this.fieldInfo(),
@@ -931,6 +950,7 @@ export class AdvancedSelectComponent
   public openedChange(opened: boolean) {
     this.panelOpenChange.emit({
       ...this.fieldInfo(),
+      isOpen: opened,
       selectionChange: opened,
     });
   }
@@ -1088,9 +1108,9 @@ export class AdvancedSelectComponent
 
   clearSelect() {
     if (this.disabled || this.readonly) return;
-    this.inputModelValue = null;
+    this.selectedValue = null;
     if (this.multiple) {
-      this.inputModelValue = [];
+      this.selectedValue = [];
     }
     this.commitValue();
     this.selectionChange.emit({

@@ -7,14 +7,17 @@
         }
         <button
           type="button"
+          class="ui-field-icon-btn"
           [disabled]="disabled"
           (click)="onSearchClick()"
           [matTooltip]="searchButtonTooltip"
+          aria-label="Search"
           matIconPrefix
         >
-          <mat-icon matIconPrefix svgIcon="ui:search" class="text-primary Icon-sm"> </mat-icon>
+          <mat-icon svgIcon="ui:search" class="text-primary Icon-sm"></mat-icon>
         </button>
         <input
+          [attr.aria-label]="searchTextLabel || 'Search' | translate"
           [id]="effectiveId + '-search'"
           type="text"
           matInput
@@ -29,7 +32,7 @@
           [attr.maxlength]="maxLength > 0 ? maxLength : null"
           (ngModelChange)="commitValue(); modelValueChange($event)"
           (input)="inputChange($event)"
-          aria-required="true"
+          [attr.aria-required]="required"
           (focus)="focusChange($event)"
           (blur)="blurChange($event)"
           placeholder="{{ placeholder | translate }}"
@@ -55,9 +58,10 @@
             searchSelectLabel | translate
           }}</mat-label>
         }
-        @if (inputModelValue && showClearIcon) {
+        @if (selectedValue && showClearIcon) {
           <button
             type="button"
+            aria-label="Clear selection"
             matTooltip="Clear"
             matSuffix
             mat-icon-button
@@ -70,8 +74,9 @@
           </button>
         }
         <mat-select
+          [aria-label]="searchSelectLabel || 'Filter by' | translate"
           [id]="effectiveId + '-select'"
-          [(ngModel)]="inputModelValue"
+          [(ngModel)]="selectedValue"
           (ngModelChange)="commitValue()"
           [ngModelOptions]="{ standalone: true }"
           placeholder="{{ selectPlaceholder | translate }}"

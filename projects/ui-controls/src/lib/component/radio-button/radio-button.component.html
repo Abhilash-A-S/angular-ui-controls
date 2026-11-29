@@ -1,15 +1,18 @@
-<div class="w-100" [ngClass]="{ 'required-text': required && !inputModelValue }">
+<div class="w-100" [ngClass]="{ 'required-text': required && value == null }">
   <div class="d-flex gap-2 w-100">
     @if (label) {
       <mat-label>{{ label | translate }}</mat-label>
     }
     <mat-radio-group
+      [attr.aria-label]="label | translate"
+      [attr.aria-describedby]="
+        required && value == null && errorMessage ? effectiveId + '-error' : null
+      "
       class="text-truncate"
       [id]="effectiveId"
-      [(ngModel)]="inputModelValue"
-      [ngModelOptions]="{ standalone: true }"
+      [value]="value"
       [disabled]="disabled"
-      (ngModelChange)="commitValue(); modelValueChange($event)"
+      (change)="onGroupChange($event)"
       (input)="inputChange($event)"
     >
       @for (radioItem of options; track $index) {
@@ -21,8 +24,8 @@
         </mat-radio-button>
       }
     </mat-radio-group>
-    @if (required && errorMessage) {
-      <div>
+    @if (required && value == null && errorMessage) {
+      <div [id]="effectiveId + '-error'" role="alert">
         {{ errorMessage | translate }}
       </div>
     }

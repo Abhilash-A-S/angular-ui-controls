@@ -23,7 +23,7 @@ import {
   TimePickerKeyboardEvent,
   TimePickerChange,
 } from './time-picker.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-time-picker',

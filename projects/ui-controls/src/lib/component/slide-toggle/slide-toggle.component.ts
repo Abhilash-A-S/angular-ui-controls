@@ -13,7 +13,7 @@ import { FormsModule, NgControl } from '@angular/forms';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslateModule } from '@ngx-translate/core';
 import { SlideToggleFieldInfo } from './slide-toggle.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-slide-toggle',
@@ -45,11 +45,18 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
    * Internal two-way bound value for the toggle (true/false)
    * @type boolean
    */
-  get inputModelValue(): boolean {
+  get isChecked(): boolean {
     return !!this.value;
   }
-  set inputModelValue(val: boolean) {
+  set isChecked(val: boolean) {
     this.value = val;
+  }
+  /** @deprecated Use isChecked for direct component access. */
+  get inputModelValue(): boolean {
+    return this.isChecked;
+  }
+  set inputModelValue(value: boolean) {
+    this.isChecked = value;
   }
 
   /**
@@ -148,7 +155,7 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
     }
     return {
       ...(inputRef && { inputRef: inputRef }),
-      modelValue: this.inputModelValue,
+      modelValue: this.isChecked,
       textFieldName: this.fieldName,
     };
   }

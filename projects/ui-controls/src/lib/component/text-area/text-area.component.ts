@@ -23,10 +23,10 @@ import {
   ARABIC_LANGUAGE,
   UiUtilitiesModule,
   AbbreviationMentionConfig,
-} from '../../utilities';
-import { PreventClipboardDirective } from '../../directive/prevent-clipboard.directive';
+} from 'angular-ui-controls/forms';
+import { PreventClipboardDirective } from 'angular-ui-controls/forms';
 import { Language } from '../../models/language-model';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 import { TextFieldModule } from '@angular/cdk/text-field';
 
 @Component({
@@ -87,19 +87,19 @@ export class TextAreaComponent extends BaseControlValueAccessor<any> implements 
 
   /**
    * Minimum visible textarea rows passed to the existing textarea configuration.
-   * @default 2
+   * @default 3
    * @type number
    * @renamedFrom minRow
    */
-  @Input() minRows: number = 2;
+  @Input() minRows: number = 3;
 
   /**
    * Maximum textarea rows passed to the existing textarea configuration.
-   * @default 2
+   * @default 6
    * @type number
    * @renamedFrom maxRow
    */
-  @Input() maxRows: number = 2;
+  @Input() maxRows: number = 6;
 
   /**
    * Textarea column count passed to the native cols attribute.
@@ -399,7 +399,7 @@ export class TextAreaComponent extends BaseControlValueAccessor<any> implements 
    * @returns void
    */
   public onTextAreaFocus() {
-    this.showWordsLimitLabel = true;
+    this.isFocused = true;
   }
 
   /**
@@ -408,7 +408,7 @@ export class TextAreaComponent extends BaseControlValueAccessor<any> implements 
    * @returns void
    */
   public onTextAreaBlur() {
-    this.showWordsLimitLabel = false;
+    this.isFocused = false;
     if (this.trimOnBlur && typeof this.modelValue === 'string') {
       const trimmed = this.modelValue.trim();
       if (trimmed !== this.modelValue) {

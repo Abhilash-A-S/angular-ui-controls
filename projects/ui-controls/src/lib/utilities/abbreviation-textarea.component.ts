@@ -11,6 +11,7 @@ import {
   OnDestroy,
   OnChanges,
   DoCheck,
+  AfterViewInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
@@ -36,11 +37,18 @@ import { highlightTokens, HighlightToken } from './input-rules';
   host: { '[attr.id]': 'id', '[class.disabled]': 'disabled' },
 })
 export class AbbreviationTextareaComponent
-  implements ControlValueAccessor, MatFormFieldControl<string>, OnDestroy, OnChanges, DoCheck
+  implements
+    ControlValueAccessor,
+    MatFormFieldControl<string>,
+    OnDestroy,
+    OnChanges,
+    DoCheck,
+    AfterViewInit
 {
   private static nextId = 0;
   @Input() id = `ui-abbreviation-${AbbreviationTextareaComponent.nextId++}`;
   @Input() placeholder = '';
+  @Input() accessibleLabel = '';
   @Input() disabled = false;
   @Input() required = false;
   /** @deprecated Use readonly. */
@@ -52,8 +60,8 @@ export class AbbreviationTextareaComponent
     this.readOnly = value;
   }
   @Input() maxLength: number | null = null;
-  @Input() minRows = 2;
-  @Input() maxRows = 2;
+  @Input() minRows = 3;
+  @Input() maxRows = 6;
   @Input() preventCopy = false;
   @Input() preventCut = false;
   @Input() preventPaste = false;
@@ -114,9 +122,29 @@ export class AbbreviationTextareaComponent
       this.stateChanges.next();
     }
   }
+  ngAfterViewInit(): void {
+    this.adjustHeight();
+  }
+
+  private adjustHeight(): void {
+    const el = this.input?.nativeElement;
+    if (!el || typeof getComputedStyle === 'undefined') return;
+    const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 21;
+    const minHeight = Math.max(1, this.minRows) * lineHeight;
+    const maxHeight = Math.max(this.minRows, this.maxRows) * lineHeight;
+    el.style.height = 'auto';
+    const nextHeight = Math.min(Math.max(el.scrollHeight, minHeight), maxHeight);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden';
+    this.syncScroll();
+  }
+
   private refresh(): void {
     this.tokens = highlightTokens(this.text, this.abbreviationList, this.restrictedWords);
     this.stateChanges.next();
+    if (this.input) {
+      Promise.resolve().then(() => this.adjustHeight());
+    }
   }
   writeValue(value: string | null): void {
     this.value = value;

@@ -10,6 +10,7 @@
     <mat-date-range-input [rangePicker]="dateRangePicker">
       <input
         matStartDate
+        [attr.aria-label]="(label | translate) + ' start date'"
         [id]="effectiveIdFrom"
         placeholder="{{ startPlaceholder | translate }}"
         [(ngModel)]="startModelValue"
@@ -31,6 +32,7 @@
       />
       <input
         matEndDate
+        [attr.aria-label]="(label | translate) + ' end date'"
         [id]="effectiveIdTo"
         placeholder="{{ endPlaceholder | translate }}"
         [(ngModel)]="endModelValue"

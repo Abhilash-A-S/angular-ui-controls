@@ -1,11 +1,12 @@
-<div [ngClass]="{ 'required-text': required && (inputModelValue | isEmpty) }">
+<div [ngClass]="{ 'required-text': required && !hasSelectedValue }">
   <mat-form-field appearance="outline">
     @if (label) {
       <mat-label [uiEllipsisTooltip]="label | translate">{{ label | translate }}</mat-label>
     }
-    @if (inputModelValue && showClearIcon) {
+    @if (hasSelectedValue && showClearIcon) {
       <button
         type="button"
+        aria-label="Clear selection"
         matTooltip="Clear"
         matSuffix
         mat-icon-button
@@ -16,7 +17,7 @@
     }
     <mat-select
       [id]="effectiveId"
-      [(ngModel)]="inputModelValue"
+      [(ngModel)]="selectedValue"
       [ngModelOptions]="{ standalone: true }"
       placeholder="{{ selectPlaceholder | translate }}"
       (selectionChange)="handleSelectionChange($event)"
@@ -53,7 +54,7 @@
         minBufferPx="600"
         maxBufferPx="1000"
         [style.height.px]="
-          (internalSelectList?.length || 0) < 6 ? (internalSelectList?.length || 0) * itemSize : 216
+          (internalSelectList?.length || 0) < 5 ? (internalSelectList?.length || 0) * itemSize : 200
         "
       >
         @for (option of hiddenOptions(); track option) {
@@ -99,7 +100,7 @@
         </mat-option>
       </cdk-virtual-scroll-viewport>
     </mat-select>
-    @if (required && errorMessage) {
+    @if (required && !hasSelectedValue && errorMessage) {
       <mat-error>
         {{ errorMessage | translate }}
       </mat-error>

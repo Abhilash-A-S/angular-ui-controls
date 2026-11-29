@@ -1,135 +1,208 @@
-/* Scoped fallback rules for layout/spacing utility classes used in component templates
-   so components render properly without requiring Bootstrap in the host app. */
+@use 'sass:list';
 
-.d-flex {
-  display: flex;
-}
-
-.flex-column {
-  flex-direction: column;
-}
-
-.flex-grow-0 {
-  flex-grow: 0;
-}
-
-.flex-grow-1 {
-  flex-grow: 1;
-}
-
-.flex-shrink-0 {
-  flex-shrink: 0;
-}
-
-.align-items-center {
-  align-items: center;
-}
-
-.justify-content-between {
-  justify-content: space-between;
-}
-
-.justify-content-end {
-  justify-content: flex-end;
-}
-
-.gap-1 {
-  gap: 0.25rem;
-}
-
-.gap-2 {
-  gap: 0.5rem;
-}
-
-.w-100 {
-  width: 100%;
-}
-
-.h-100 {
-  height: 100%;
-}
-
-.position-relative {
-  position: relative;
-}
-
-.text-truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.text-primary {
-  color: var(--ui-primary-color, #0d6efd);
-}
-
-.text-danger {
-  color: var(--ui-danger-color, #dc3545);
-}
-
-.m-0 {
-  margin: 0;
-}
-
-.m-2 {
-  margin: 0.5rem;
-}
-
-.mt-1 {
-  margin-top: 0.25rem;
-}
-
-.mb-2 {
-  margin-bottom: 0.5rem;
-}
-
-.ms-2 {
-  margin-inline-start: 0.5rem;
-}
-
-.me-1 {
-  margin-inline-end: 0.25rem;
-}
-
-.p-0 {
-  padding: 0;
-}
-
-.p-2 {
-  padding: 0.5rem;
-}
-
-.ps-2 {
-  padding-inline-start: 0.5rem;
-}
-
-.px-2 {
-  padding-inline: 0.5rem;
-}
-
-.py-1 {
-  padding-block: 0.25rem;
-}
-
-.py-2 {
-  padding-block: 0.5rem;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.col-4,
-.col-sm-4,
-.col-lg-4 {
-  flex: 0 0 auto;
-  width: 33.33333333%;
-}
-
-.col-8,
-.col-sm-8,
-.col-lg-8 {
-  flex: 0 0 auto;
-  width: 66.66666667%;
+// Emit only the utility classes used by this component.
+@mixin layout($classes...) {
+  @if list.index($classes, 'd-flex') {
+    .d-flex {
+      display: flex;
+    }
+  }
+  @if list.index($classes, 'flex-column') {
+    .flex-column {
+      flex-direction: column;
+    }
+  }
+  @if list.index($classes, 'flex-grow-0') {
+    .flex-grow-0 {
+      flex-grow: 0;
+    }
+  }
+  @if list.index($classes, 'flex-grow-1') {
+    .flex-grow-1 {
+      flex-grow: 1;
+    }
+  }
+  @if list.index($classes, 'flex-shrink-0') {
+    .flex-shrink-0 {
+      flex-shrink: 0;
+    }
+  }
+  @if list.index($classes, 'align-items-center') {
+    .align-items-center {
+      align-items: center;
+    }
+  }
+  @if list.index($classes, 'justify-content-between') {
+    .justify-content-between {
+      justify-content: space-between;
+    }
+  }
+  @if list.index($classes, 'justify-content-end') {
+    .justify-content-end {
+      justify-content: flex-end;
+    }
+  }
+  @if list.index($classes, 'gap-1') {
+    .gap-1 {
+      gap: 0.25rem;
+    }
+  }
+  @if list.index($classes, 'gap-2') {
+    .gap-2 {
+      gap: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'w-100') {
+    .w-100 {
+      width: 100%;
+    }
+  }
+  @if list.index($classes, 'h-100') {
+    .h-100 {
+      height: 100%;
+    }
+  }
+  @if list.index($classes, 'position-relative') {
+    .position-relative {
+      position: relative;
+    }
+  }
+  @if list.index($classes, 'text-truncate') {
+    .text-truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  @if list.index($classes, 'text-primary') {
+    .text-primary {
+      color: var(--mat-sys-primary, var(--ui-primary-color, #0d6efd));
+    }
+  }
+  @if list.index($classes, 'text-danger') {
+    .text-danger {
+      color: var(--mat-sys-error, var(--ui-danger-color, #dc3545));
+    }
+  }
+  @if list.index($classes, 'm-0') {
+    .m-0 {
+      margin: 0;
+    }
+  }
+  @if list.index($classes, 'm-2') {
+    .m-2 {
+      margin: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'mt-1') {
+    .mt-1 {
+      margin-top: 0.25rem;
+    }
+  }
+  @if list.index($classes, 'mb-2') {
+    .mb-2 {
+      margin-bottom: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'ms-2') {
+    .ms-2 {
+      margin-inline-start: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'me-1') {
+    .me-1 {
+      margin-inline-end: 0.25rem;
+    }
+  }
+  @if list.index($classes, 'p-0') {
+    .p-0 {
+      padding: 0;
+    }
+  }
+  @if list.index($classes, 'p-2') {
+    .p-2 {
+      padding: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'ps-2') {
+    .ps-2 {
+      padding-inline-start: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'px-2') {
+    .px-2 {
+      padding-inline: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'py-1') {
+    .py-1 {
+      padding-block: 0.25rem;
+    }
+  }
+  @if list.index($classes, 'py-2') {
+    .py-2 {
+      padding-block: 0.5rem;
+    }
+  }
+  @if list.index($classes, 'row') {
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+  @if list.index($classes, 'col-4') or
+    list.index($classes, 'col-sm-4') or
+    list.index($classes, 'col-lg-4')
+  {
+    .col-4,
+    .col-sm-4,
+    .col-lg-4 {
+      flex: 0 0 auto;
+      width: 33.33333333%;
+    }
+  }
+  @if list.index($classes, 'col-8') or
+    list.index($classes, 'col-sm-8') or
+    list.index($classes, 'col-lg-8')
+  {
+    .col-8,
+    .col-sm-8,
+    .col-lg-8 {
+      flex: 0 0 auto;
+      width: 66.66666667%;
+    }
+  }
+  @if list.index($classes, 'h-auto') {
+    .h-auto {
+      height: auto;
+    }
+  }
+  @if list.index($classes, 'small') or list.index($classes, 'fs-7') {
+    .small,
+    .fs-7 {
+      font-size: 0.875rem;
+    }
+  }
+  @if list.index($classes, 'rounded-pill') {
+    .rounded-pill {
+      border-radius: 999px;
+    }
+  }
+  @if list.index($classes, 'text-secondary') {
+    .text-secondary {
+      color: var(--ui-muted-color, #4b5563);
+    }
+  }
+  @if list.index($classes, 'hstack') {
+    .hstack {
+      display: flex;
+      align-items: center;
+    }
+  }
+  @if list.index($classes, 'vstack') {
+    .vstack {
+      display: flex;
+      flex-direction: column;
+    }
+  }
 }

@@ -25,7 +25,7 @@
       (ngModelChange)="commitValue(); modelValueChange($event)"
       (input)="inputChange($event)"
       [attr.maxlength]="maxLength > 0 ? maxLength : null"
-      aria-required="true"
+      [attr.aria-required]="required"
       (focus)="focusChange($event)"
       (blur)="blurChange($event)"
       placeholder="{{ placeholder | translate }}"

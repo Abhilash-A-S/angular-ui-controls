@@ -12,11 +12,11 @@ export class UiIconsService {
       check: '<path d="m5 12 4 4L19 6"/>',
       close: '<path d="m6 6 12 12M18 6 6 18"/>',
       upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',
-      search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
       visible:
-        '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
       hidden:
-        '<path d="m3 3 18 18M9 5a11 11 0 0 1 3 0c6 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s4 7 10 7a12 12 0 0 0 5-1"/>',
+        '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
     };
     for (const [name, path] of Object.entries(paths)) {
       // The markup is a fixed local constant; no consumer text enters this trust boundary.

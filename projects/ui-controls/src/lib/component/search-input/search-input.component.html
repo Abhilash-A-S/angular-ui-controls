@@ -6,13 +6,14 @@
     @if (searchButtonPosition === 'before') {
       <button
         type="button"
+        class="ui-field-icon-btn"
         [disabled]="disabled || searchButtonDisabled"
         aria-label="Search"
         (click)="onSearchClick()"
         [matTooltip]="searchButtonTooltip"
-        matSuffix
+        matIconPrefix
       >
-        <mat-icon matSuffix svgIcon="ui:search"> </mat-icon>
+        <mat-icon svgIcon="ui:search"></mat-icon>
       </button>
     }
     <input
@@ -30,7 +31,7 @@
       (ngModelChange)="commitValue(); modelValueChange($event)"
       (input)="inputChange($event)"
       [attr.maxlength]="maxLength > 0 ? maxLength : null"
-      aria-required="true"
+      [attr.aria-required]="required"
       (focus)="focusChange($event)"
       (blur)="blurChange($event)"
       placeholder="{{ placeholder | translate }}"
@@ -43,13 +44,14 @@
     @if (searchButtonPosition === 'after') {
       <button
         type="button"
+        class="ui-field-icon-btn"
         [disabled]="disabled || searchButtonDisabled"
         aria-label="Search"
         (click)="onSearchClick()"
         [matTooltip]="searchButtonTooltip"
         matSuffix
       >
-        <mat-icon svgIcon="ui:search" class="text-primary Icon-sm"> </mat-icon>
+        <mat-icon svgIcon="ui:search" class="text-primary Icon-sm"></mat-icon>
       </button>
     }
     @if (required && errorMessage) {

@@ -10,7 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
-import { MenuItem } from '../../utilities';
+import { MenuItem } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-action-menu',

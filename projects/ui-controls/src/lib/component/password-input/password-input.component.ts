@@ -16,7 +16,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
-import { UiIconsService } from '../../services/ui-icons.service';
+import { UiIconsService } from 'angular-ui-controls/forms';
 import {
   PasswordInputModelChangeEvent,
   PasswordInputInputEvent,
@@ -27,8 +27,8 @@ import {
   PasswordInputKeyEnterEvent,
   PasswordInputFieldInfo,
 } from './password-input.interface';
-import { UiUtilitiesModule } from '../../utilities';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-password-input',

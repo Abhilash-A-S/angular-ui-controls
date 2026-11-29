@@ -1,23 +1,27 @@
 .ui-switch-holder {
-  --ui-switch-holder-height: var(--form-field-height);
+  --ui-switch-holder-height: var(--ui-field-height, var(--form-field-height, 40px));
   --tab-radius: 7px;
   width: fit-content;
-  background: var(--bs-light);
-  border: 1px solid var(--bs-primary-bg-subtle);
+  background: var(--mat-sys-surface-container, var(--ui-surface-muted, #f1f5f9));
+  border: 1px solid var(--mat-sys-outline-variant, var(--ui-border-color, #dbeafe));
   border-radius: var(--tab-radius);
   padding: 0.25rem;
   height: var(--ui-switch-holder-height);
+  color: var(--mat-sys-on-surface, var(--ui-text-color, inherit));
   &.lg {
-    --ui-switch-holder-height: 41px;
+    --ui-switch-holder-height: 44px;
   }
   .ui-tab-container {
-    font-size: 0.85rem;
+    font-size: 14px;
     width: 100%;
     height: 100%;
     position: relative;
   }
 
   .ui-tab-container .ui-tab-btn {
+    background: transparent;
+    color: inherit;
+    border: 0;
     height: inherit;
     padding: 0px 15px;
     position: relative;
@@ -26,21 +30,33 @@
     z-index: 1;
     border-radius: var(--tab-radius);
     transition: all 0.3s ease-out;
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary, var(--ui-focus-ring, #155db5));
+      outline-offset: 2px;
+    }
   }
 
   .ui-tab-container .ui-tab-btn.active {
-    color: var(--bs-light);
+    color: var(--mat-sys-on-primary, var(--ui-primary-text, #fff));
+    background: var(--mat-sys-primary, var(--ui-primary-color, #155db5));
   }
 
   .tab-active-bg {
     content: '';
     position: absolute;
     top: 0;
-    background-color: var(--bs-primary);
-    border: 1px solid var(--bs-primary);
+    background-color: var(--mat-sys-primary, var(--ui-primary-color, #155db5));
+    border: 1px solid var(--mat-sys-primary, var(--ui-primary-color, #155db5));
     height: 100%;
     z-index: 0;
     border-radius: var(--tab-radius);
     transition: all 0.3s ease-out;
+  }
+}
+
+@media (pointer: coarse) {
+  .ui-switch-holder {
+    --ui-switch-holder-height: var(--ui-field-touch-height, 44px);
   }
 }

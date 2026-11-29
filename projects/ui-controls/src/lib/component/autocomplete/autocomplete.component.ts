@@ -26,9 +26,9 @@ import { LibraryCommonService } from '../../services/library-common.service';
 import { Subject, takeUntil } from 'rxjs';
 import { Language } from '../../models/language-model';
 import { AutocompleteModel } from './model/autocomplete-model';
-import { UiUtilitiesModule } from '../../utilities';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 export const AUTOCOMPLETE_MODEL = { value: '', fieldId: '', fieldName: '' };
