@@ -1,7 +1,6 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": ".",
     "target": "ES2022",
     "module": "ES2022",
     "moduleResolution": "bundler",
@@ -11,9 +10,9 @@
     "skipLibCheck": true,
     "strict": true,
     "paths": {
-      "angular-ui-controls": ["dist/ui-controls"],
-      "angular-ui-controls/forms": ["dist/ui-controls/forms"],
-      "angular-ui-controls/text-input": ["dist/ui-controls/text-input"]
+      "angular-ui-controls": ["./dist/ui-controls"],
+      "angular-ui-controls/forms": ["./dist/ui-controls/forms"],
+      "angular-ui-controls/text-input": ["./dist/ui-controls/text-input"]
     }
   },
   "angularCompilerOptions": {

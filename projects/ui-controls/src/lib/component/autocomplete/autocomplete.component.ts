@@ -131,8 +131,7 @@ export class AutocompleteComponent
    * @type ((option: any) => string | string[] | Set<string> | Record<string, boolean>) | null
    */
   @Input() optionNgClass:
-    | ((option: any) => string | string[] | Set<string> | Record<string, boolean>)
-    | null = null;
+    ((option: any) => string | string[] | Set<string> | Record<string, boolean>) | null = null;
 
   /**
    * Additional CSS class or classes applied to the existing overlay panel.

@@ -66,7 +66,4 @@ export interface SearchableSelectOptionItem {
  * Can be primitive (string/number) or an object with arbitrary keys
  */
 export type SearchableSelectOption =
-  | string
-  | number
-  | SearchableSelectOptionItem
-  | Record<string, any>;
+  string | number | SearchableSelectOptionItem | Record<string, any>;

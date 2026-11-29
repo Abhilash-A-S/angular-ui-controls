@@ -17,7 +17,7 @@ import {
 
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatFormFieldControl } from '@angular/material/form-field';
-import { MentionModule } from 'angular-mentions';
+import { MentionDirective } from './mention.directive';
 import { Subject } from 'rxjs';
 import { AbbreviationEntry, AbbreviationMentionConfig } from './models';
 import { highlightTokens, HighlightToken } from './input-rules';
@@ -26,7 +26,7 @@ import { highlightTokens, HighlightToken } from './input-rules';
 @Component({
   selector: 'ui-abbreviation-textarea',
   standalone: true,
-  imports: [MentionModule],
+  imports: [MentionDirective],
   templateUrl: './abbreviation-textarea.component.html',
   styleUrl: './abbreviation-textarea.component.scss',
   providers: [
