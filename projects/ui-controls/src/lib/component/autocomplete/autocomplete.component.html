@@ -40,7 +40,7 @@
           [itemSize]="virtualScrollItemSize"
           minBufferPx="200"
           maxBufferPx="400"
-          [style.height.px]="getViewportHeight(filteredList?.length)"
+          [style.height.px]="getViewportHeight($safeNavigationMigration(filteredList?.length))"
         >
           <mat-option
             *cdkVirtualFor="let dropdownValue of filteredList; trackBy: trackByFn"

@@ -2,6 +2,11 @@
   "name": "angular-ui-controls",
   "version": "0.1.0-rc.4",
   "description": "Angular UI components built with Angular Material. Includes 23 standalone controls for Angular Forms, from text inputs and searchable selects to date pickers, file uploads, and rich-text editing.",
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./forms": "./src/forms-api.ts",
+    "./text-input": "./src/text-input-api.ts"
+  },
   "author": "Abhilash A S",
   "repository": {
     "type": "git",
@@ -54,9 +59,6 @@
     "ngx-mat-select-search": "^9.0.0",
     "rxjs": "^7.8.2",
     "ckeditor5": "^49.1.0"
-  },
-  "dependencies": {
-    "tslib": "^2.8.1"
   },
   "sideEffects": false,
   "publishConfig": {

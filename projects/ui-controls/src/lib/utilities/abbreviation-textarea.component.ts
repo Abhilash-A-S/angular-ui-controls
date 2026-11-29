@@ -12,6 +12,7 @@ import {
   OnChanges,
   DoCheck,
   AfterViewInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 import { ControlValueAccessor, NgControl } from '@angular/forms';
@@ -34,6 +35,7 @@ import { highlightTokens, HighlightToken } from './input-rules';
       useExisting: forwardRef(() => AbbreviationTextareaComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '[attr.id]': 'id', '[class.disabled]': 'disabled' },
 })
 export class AbbreviationTextareaComponent
