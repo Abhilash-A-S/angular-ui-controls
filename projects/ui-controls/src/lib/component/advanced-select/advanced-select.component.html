@@ -55,12 +55,11 @@
       <cdk-virtual-scroll-viewport
         [class.single-line-viewport]="singleLineOption"
         [itemSize]="itemSize"
+        [style.--ui-option-row-height]="itemSize + 'px'"
         minBufferPx="600"
         maxBufferPx="1000"
         [style.display]="hasNoMatchingEntries ? 'none' : null"
-        [style.height.px]="
-          (internalSelectList?.length || 0) < 5 ? (internalSelectList?.length || 0) * itemSize : 200
-        "
+        [style.height.px]="internalSelectList.length * itemSize"
       >
         @for (option of hiddenOptions(); track option) {
           <!-- IMPORTANT! Keep the content of 'mat-option' the same -->
@@ -71,7 +70,7 @@
         <mat-option
           [class.multi-option]="!option?.isGroupHeader"
           [class.group-header]="option?.isGroupHeader"
-          class="multi-option"
+          class="multi-option ui-virtual-option"
           [class.single-line-option]="singleLineOption"
           #virtualOption
           *cdkVirtualFor="

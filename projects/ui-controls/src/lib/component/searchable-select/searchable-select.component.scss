@@ -21,3 +21,16 @@ mat-form-field {
   width: 100%;
   min-width: 0;
 }
+
+cdk-virtual-scroll-viewport {
+  max-height: 200px;
+}
+
+.ui-virtual-option {
+  --mat-option-list-item-one-line-container-height: var(--ui-option-row-height);
+  box-sizing: border-box;
+  height: var(--ui-option-row-height);
+  min-height: var(--ui-option-row-height);
+  max-height: var(--ui-option-row-height);
+  font-size: 0.875rem;
+}

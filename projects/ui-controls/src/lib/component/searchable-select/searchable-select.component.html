@@ -48,14 +48,19 @@
           ></ngx-mat-select-search>
         </mat-option>
       }
+      @let visibleOptions =
+        internalSelectList
+          | searchFilter
+            : (serverSideSearch ? '' : searchText)
+            : labelKey
+            : filterConditionStartWith;
       <cdk-virtual-scroll-viewport
         [class.single-line-viewport]="singleLineOption"
         [itemSize]="itemSize"
+        [style.--ui-option-row-height]="itemSize + 'px'"
         minBufferPx="600"
         maxBufferPx="1000"
-        [style.height.px]="
-          (internalSelectList?.length || 0) < 5 ? (internalSelectList?.length || 0) * itemSize : 200
-        "
+        [style.height.px]="visibleOptions.length * itemSize"
       >
         @for (option of hiddenOptions(); track option) {
           <!-- IMPORTANT! Keep the content of 'mat-option' the same -->
@@ -65,17 +70,9 @@
         }
         <mat-option
           #virtualOption
-          class="ui-select-search-option"
+          class="ui-select-search-option ui-virtual-option"
           [class.single-line-option]="singleLineOption"
-          *cdkVirtualFor="
-            let option of internalSelectList
-              | searchFilter
-                : (serverSideSearch ? '' : searchText)
-                : labelKey
-                : filterConditionStartWith;
-            trackBy: trackByFn;
-            templateCacheSize: 50
-          "
+          *cdkVirtualFor="let option of visibleOptions; trackBy: trackByFn; templateCacheSize: 50"
           [value]="valueKey && !multiple ? option[valueKey] : option"
           (onSelectionChange)="optionSelectionChange($event, option)"
           (click)="optionClick(option)"

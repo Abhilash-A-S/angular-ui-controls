@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -144,6 +147,12 @@ class DemoComponent implements OnInit {
   notes = 'API integration';
   lastAction = '';
   pdfUrl = '';
+  readonly optionRowHeight = toSignal(
+    inject(BreakpointObserver)
+      .observe('(pointer: coarse)')
+      .pipe(map(({ matches }) => (matches ? 48 : 46))),
+    { initialValue: 46 },
+  );
 
   departments = [
     { id: 1, name: 'Engineering' },
@@ -164,6 +173,10 @@ class DemoComponent implements OnInit {
       items: [
         { id: 201, name: 'Designer' },
         { id: 202, name: 'PM' },
+        ...Array.from({ length: 75 }, (_, index) => ({
+          id: 203 + index,
+          name: `Product role ${index + 1}`,
+        })),
       ],
     },
   ];
@@ -272,9 +285,7 @@ class DemoComponent implements OnInit {
   }
 
   loadSamplePdf(): void {
-    const samplePdf = '%PDF-1.1\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF';
-    const blob = new Blob([samplePdf], { type: 'application/pdf' });
-    this.pdfUrl = URL.createObjectURL(blob);
+    this.pdfUrl = new URL('sample.pdf', document.baseURI).href;
   }
 }
 

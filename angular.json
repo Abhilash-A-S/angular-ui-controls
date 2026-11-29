@@ -32,6 +32,7 @@
             "index": "projects/demo/src/index.html",
             "tsConfig": "projects/demo/tsconfig.app.json",
             "polyfills": ["zone.js"],
+            "assets": [{ "glob": "**/*", "input": "projects/demo/public", "output": "/" }],
             "styles": ["projects/demo/src/styles.scss", "ckeditor5/ckeditor5.css"]
           }
         },
