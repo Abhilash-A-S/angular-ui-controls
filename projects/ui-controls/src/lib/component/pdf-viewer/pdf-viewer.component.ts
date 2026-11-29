@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'ui-pdf-viewer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './pdf-viewer.component.html',
   styleUrl: './pdf-viewer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

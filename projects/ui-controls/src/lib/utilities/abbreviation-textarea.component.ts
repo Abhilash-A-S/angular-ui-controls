@@ -13,7 +13,7 @@ import {
   DoCheck,
   AfterViewInit,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatFormFieldControl } from '@angular/material/form-field';
 import { MentionModule } from 'angular-mentions';
@@ -25,7 +25,7 @@ import { highlightTokens, HighlightToken } from './input-rules';
 @Component({
   selector: 'ui-abbreviation-textarea',
   standalone: true,
-  imports: [CommonModule, MentionModule],
+  imports: [MentionModule],
   templateUrl: './abbreviation-textarea.component.html',
   styleUrl: './abbreviation-textarea.component.scss',
   providers: [

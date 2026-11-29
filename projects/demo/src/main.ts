@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, provideZoneChangeDetection } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs';
@@ -291,6 +291,7 @@ class DemoComponent implements OnInit {
 
 bootstrapApplication(DemoComponent, {
   providers: [
+    provideZoneChangeDetection(),
     provideAnimationsAsync(),
     provideHttpClient(),
     provideTranslateService({ lang: 'en', fallbackLang: 'en' }),

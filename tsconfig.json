@@ -10,7 +10,6 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "strict": true,
-    "lib": ["ES2022", "DOM"],
     "paths": {
       "angular-ui-controls": ["dist/ui-controls"],
       "angular-ui-controls/forms": ["dist/ui-controls/forms"],
