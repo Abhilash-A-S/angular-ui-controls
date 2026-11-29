@@ -93,7 +93,9 @@
           @if (option?.isGroupHeader) {
             <div class="group-header-label">
               {{
-                groupLabelKey ? (option[groupLabelKey] | translate) : (option?.label | translate)
+                groupLabelKey
+                  ? (option[groupLabelKey] | translate)
+                  : ($safeNavigationMigration(option?.label) | translate)
               }}
             </div>
           } @else {
@@ -111,7 +113,7 @@
                     <img [src]="option.url" class="round-icon-svg Icon-md rounded-pill" />
                   } @else if (option.iconType === 'ICON') {
                     <mat-icon
-                      [svgIcon]="option?.icon"
+                      [svgIcon]="$safeNavigationMigration(option?.icon)"
                       aria-hidden="true"
                       class="Icon-xs h-auto m-0"
                     ></mat-icon>

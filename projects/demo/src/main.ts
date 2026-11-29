@@ -1,11 +1,17 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -78,6 +84,7 @@ interface ControlNavItem {
     TimeInputComponent,
     TimePickerComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
 })
 class DemoComponent implements OnInit {
@@ -291,8 +298,9 @@ class DemoComponent implements OnInit {
 
 bootstrapApplication(DemoComponent, {
   providers: [
+    provideZoneChangeDetection(),
     provideAnimationsAsync(),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
   ],
 }).catch(console.error);

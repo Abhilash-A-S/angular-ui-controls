@@ -16,7 +16,7 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { MatSelectModule } from '@angular/material/select';
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MentionModule } from 'angular-mentions';
+import { MentionDirective } from './utilities/mention.directive';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatListModule } from '@angular/material/list';
 export function HttpLoaderFactory(_http?: HttpClient) {
@@ -37,7 +37,7 @@ export function HttpLoaderFactory(_http?: HttpClient) {
     TranslateModule.forChild(),
     MatSelectModule,
     MatTooltipModule,
-    MentionModule,
+    MentionDirective,
     NgxMatSelectSearchModule,
     MatSlideToggleModule,
     MatListModule,
@@ -56,7 +56,7 @@ export function HttpLoaderFactory(_http?: HttpClient) {
     TranslateModule,
     MatSelectModule,
     MatTooltipModule,
-    MentionModule,
+    MentionDirective,
     NgxMatSelectSearchModule,
     MatSlideToggleModule,
     MatListModule,

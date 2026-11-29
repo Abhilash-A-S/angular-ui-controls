@@ -77,7 +77,7 @@
           (onSelectionChange)="optionSelectionChange($event, option)"
           (click)="optionClick(option)"
           [matTooltip]="labelKey ? option[labelKey] : option"
-          [disabled]="option?.['isDisabled']"
+          [disabled]="$safeNavigationMigration(option?.['isDisabled'])"
           matTooltipPosition="above"
           [matTooltipDisabled]="
             singleLineOption ||

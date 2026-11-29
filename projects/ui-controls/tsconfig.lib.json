@@ -7,7 +7,15 @@
     "inlineSources": true,
     "types": []
   },
-  "angularCompilerOptions": { "compilationMode": "partial" },
-  "include": ["src/**/*.ts"],
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  },
+  "include": ["**/*.ts"],
   "exclude": ["**/*.spec.ts"]
 }

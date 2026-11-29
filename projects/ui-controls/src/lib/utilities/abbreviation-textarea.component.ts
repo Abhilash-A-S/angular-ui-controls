@@ -12,11 +12,12 @@ import {
   OnChanges,
   DoCheck,
   AfterViewInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatFormFieldControl } from '@angular/material/form-field';
-import { MentionModule } from 'angular-mentions';
+import { MentionDirective } from './mention.directive';
 import { Subject } from 'rxjs';
 import { AbbreviationEntry, AbbreviationMentionConfig } from './models';
 import { highlightTokens, HighlightToken } from './input-rules';
@@ -25,7 +26,7 @@ import { highlightTokens, HighlightToken } from './input-rules';
 @Component({
   selector: 'ui-abbreviation-textarea',
   standalone: true,
-  imports: [CommonModule, MentionModule],
+  imports: [MentionDirective],
   templateUrl: './abbreviation-textarea.component.html',
   styleUrl: './abbreviation-textarea.component.scss',
   providers: [
@@ -34,6 +35,7 @@ import { highlightTokens, HighlightToken } from './input-rules';
       useExisting: forwardRef(() => AbbreviationTextareaComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '[attr.id]': 'id', '[class.disabled]': 'disabled' },
 })
 export class AbbreviationTextareaComponent

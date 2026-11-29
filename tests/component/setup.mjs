@@ -45,7 +45,6 @@ globalThis.ResizeObserver = class {
 };
 await import('@angular/compiler');
 const { TestBed } = await import('@angular/core/testing');
-const { BrowserDynamicTestingModule, platformBrowserDynamicTesting } = await import(
-  '@angular/platform-browser-dynamic/testing'
-);
+const { BrowserDynamicTestingModule, platformBrowserDynamicTesting } =
+  await import('@angular/platform-browser-dynamic/testing');
 TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());

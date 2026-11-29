@@ -94,10 +94,7 @@ These declarations describe the payload and option shapes. Import availability d
 
 ```ts
 export type SearchableSelectOption =
-  | string
-  | number
-  | SearchableSelectOptionItem
-  | Record<string, any>;
+  string | number | SearchableSelectOptionItem | Record<string, any>;
 
 export interface SearchableSelectOptionItem {
   [key: string]: any;

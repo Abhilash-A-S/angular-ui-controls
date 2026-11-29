@@ -8,7 +8,7 @@ import {
   Self,
   ChangeDetectorRef,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, NgControl } from '@angular/forms';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,7 +18,7 @@ import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 @Component({
   selector: 'ui-slide-toggle',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatSlideToggleModule, TranslateModule],
+  imports: [FormsModule, MatSlideToggleModule, TranslateModule],
   templateUrl: './slide-toggle.component.html',
   styleUrl: './slide-toggle.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

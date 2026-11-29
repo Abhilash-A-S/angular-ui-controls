@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, NgControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MentionConfig, MentionModule } from 'angular-mentions';
+import { MentionConfig, MentionDirective } from '../../utilities/mention.directive';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 import {
@@ -38,7 +38,7 @@ import { TextFieldModule } from '@angular/cdk/text-field';
     MatFormFieldModule,
     MatInputModule,
     TranslateModule,
-    MentionModule,
+    MentionDirective,
     PreventClipboardDirective,
     UiUtilitiesModule,
     TextFieldModule,

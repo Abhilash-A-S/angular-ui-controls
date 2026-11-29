@@ -7,14 +7,23 @@
     "ui-controls": {
       "projectType": "library",
       "root": "projects/ui-controls",
-      "sourceRoot": "projects/ui-controls/src",
+      "sourceRoot": "projects/ui-controls",
       "prefix": "ui",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "projects/ui-controls/ng-package.json",
-            "tsConfig": "projects/ui-controls/tsconfig.lib.json"
+            "tsConfig": "projects/ui-controls/tsconfig.lib.json",
+            "outputPath": "dist/ui-controls",
+            "assets": [
+              "projects/ui-controls/README.md",
+              "projects/ui-controls/LICENSE",
+              "projects/ui-controls/docs/api"
+            ],
+            "allowedNonPeerDependencies": ["tslib"]
+          },
+          "configurations": {
+            "development": {}
           }
         }
       }
