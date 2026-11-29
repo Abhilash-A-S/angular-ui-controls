@@ -1,4 +1,4 @@
-<div [class.required-text]="required && !inputModelValue">
+<div [class.required-text]="required && !isChecked">
   <div class="d-flex gap-2">
     <div
       class="slide-toggle-container"
@@ -7,9 +7,9 @@
     >
       <mat-slide-toggle
         [id]="effectiveId"
-        [(ngModel)]="inputModelValue"
+        [(ngModel)]="isChecked"
         [ngModelOptions]="{ standalone: true }"
-        [disabled]="disabled"
+        [disabled]="disabled || preventToggleOnClick"
         [required]="required"
         [disableRipple]="disableRipple"
         [color]="color"
@@ -19,20 +19,20 @@
         (toggleChange)="onToggleChange()"
         (click)="handleOnClick($event)"
       >
-        @if(label){
-        {{ label | translate }}
+        @if (label) {
+          {{ label | translate }}
         }
       </mat-slide-toggle>
 
       @if (preventToggleOnClick) {
-      <div class="click-blocker" (click)="handleOverlayClick($event)"></div>
+        <div class="click-blocker" (click)="handleOverlayClick($event)"></div>
       }
     </div>
 
-    @if (required && errorMessage && !inputModelValue) {
-    <div>
-      {{ errorMessage | translate }}
-    </div>
+    @if (required && errorMessage && !isChecked) {
+      <div>
+        {{ errorMessage | translate }}
+      </div>
     }
   </div>
 </div>

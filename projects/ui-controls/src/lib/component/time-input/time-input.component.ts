@@ -1,15 +1,28 @@
-import { Component, EventEmitter, inject, Input, Output, Optional, Self, ChangeDetectorRef } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { UiUtilitiesModule } from '../../utilities';
-import { NgControl } from '@angular/forms';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  Optional,
+  Self,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-time-input',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, UiUtilitiesModule],
   templateUrl: './time-input.component.html',
   styleUrl: './time-input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimeInputComponent extends BaseControlValueAccessor<string> {
   /**
@@ -62,12 +75,14 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
   }
 
   private configureTimeIds(): void {
-    this.effectiveIdHr = this.rawIdPrefix && this.rawInputIdHr 
-      ? `${this.rawIdPrefix}_${this.rawInputIdHr}` 
-      : this.rawInputIdHr;
-    this.effectiveIdMin = this.rawIdPrefix && this.rawInputIdMin 
-      ? `${this.rawIdPrefix}_${this.rawInputIdMin}` 
-      : this.rawInputIdMin;
+    this.effectiveIdHr =
+      this.rawIdPrefix && this.rawInputIdHr
+        ? `${this.rawIdPrefix}_${this.rawInputIdHr}`
+        : this.rawInputIdHr;
+    this.effectiveIdMin =
+      this.rawIdPrefix && this.rawInputIdMin
+        ? `${this.rawIdPrefix}_${this.rawInputIdMin}`
+        : this.rawInputIdMin;
   }
 
   /**
@@ -85,7 +100,6 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
    */
   @Input() required: boolean = false;
 
-
   /**
    * Consumer-defined field identifier included in event metadata. Existing event payload key names are preserved.
    * @type string | number
@@ -100,16 +114,13 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
    */
   @Input() readonly: boolean = false;
 
-
-
   public hours = '';
   public minutes = '';
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type string
    */
-  @Input()
   get modelValue(): string {
     return this.value || '';
   }
@@ -125,8 +136,9 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
     }
   }
 
-  constructor(@Optional() @Self() public override ngControl: NgControl,
-    private changeDetectorRef: ChangeDetectorRef
+  constructor(
+    @Optional() @Self() public override ngControl: NgControl,
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     super(ngControl, changeDetectorRef);
   }
@@ -199,15 +211,14 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
    */
   @Output() enterPressed: EventEmitter<any> = new EventEmitter<any>();
 
-
   /**
- * Returns common field information
- * reused across emitted events.
- */
-  private fieldInfo(): any {
+   * Returns common field information
+   * reused across emitted events.
+   */
+  private fieldInfo(): { modelValue: string | null; textFieldName: string | number } {
     return {
-      modelValue: this.selectedHoursOrMinuts(),
-      textFieldName: this.fieldName
+      modelValue: this.formatTimeValue(),
+      textFieldName: this.fieldName,
     };
   }
 
@@ -215,46 +226,47 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
    * Emits when the model value changes
    * @param modelChange - Updated model value
    */
-  public modelValueChange(modelChange: any): void {
-    const timeVal = this.selectedHoursOrMinuts();
+  public modelValueChange(_modelChange: unknown): void {
+    const timeVal = this.formatTimeValue();
     this.value = timeVal;
+    this.commitValue(timeVal);
     this.modelChange.emit({
       ...this.fieldInfo(),
-      modelChangeEvent: timeVal
+      modelChangeEvent: timeVal,
     });
   }
 
   /**
-  * Emits when the input value changes
-  * @param changeValue - Input change event
-  */
+   * Emits when the input value changes
+   * @param changeValue - Input change event
+   */
   public inputChange(changeValue: Event): void {
     this.inputChanged.emit({
       ...this.fieldInfo(),
-      changeEvent: changeValue
+      changeEvent: changeValue,
     });
   }
 
   /**
- * Emits when input gains focus
- * @param onFocus - Focus event
- */
+   * Emits when input gains focus
+   * @param onFocus - Focus event
+   */
   public focusChange(onFocus: FocusEvent): void {
     this.focusGained.emit({
       ...this.fieldInfo(),
-      focusEvent: onFocus
+      focusEvent: onFocus,
     });
   }
 
   /**
- * Emits when input loses focus
- * @param blurEvent - Blur event
- */
+   * Emits when input loses focus
+   * @param blurEvent - Blur event
+   */
 
   public blurChange(blurEvent: FocusEvent): void {
     this.focusLost.emit({
       ...this.fieldInfo(),
-      blurEvent: blurEvent
+      blurEvent: blurEvent,
     });
   }
 
@@ -265,7 +277,7 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
   public keydownHandle(event: KeyboardEvent): void {
     this.keyPressed.emit({
       ...this.fieldInfo(),
-      keyDownEvent: event
+      keyDownEvent: event,
     });
   }
 
@@ -276,34 +288,42 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
   public keyupHandle(event: KeyboardEvent): void {
     this.keyReleased.emit({
       ...this.fieldInfo(),
-      keyUpEvent: event
+      keyUpEvent: event,
     });
   }
 
   /**
-  * Emits when Enter key is pressed
-  * @param event - Keyboard or input event
-  */
+   * Emits when Enter key is pressed
+   * @param event - Keyboard or input event
+   */
   public keyEnterHandle(event: Event): void {
     this.enterPressed.emit({
       ...this.fieldInfo(),
-      keyEnterEvent: event
+      keyEnterEvent: event,
     });
   }
 
-  private selectedHoursOrMinuts() {
-    let time = null;
-    if (this.hours || this.minutes) {
-      time = `${this.hours.toString().padStart(2, '0')}:${this.minutes.toString().padStart(2, '0')}`;
-    }
-    return time;
+  private formatTimeValue(): string | null {
+    if (this.hours === '' && this.minutes === '') return null;
+    const hours = Number(this.hours || 0);
+    const minutes = Number(this.minutes || 0);
+    if (
+      !Number.isInteger(hours) ||
+      !Number.isInteger(minutes) ||
+      hours < 0 ||
+      hours > 23 ||
+      minutes < 0 ||
+      minutes > 59
+    )
+      return null;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   }
 
-  public onKeyUp(event: KeyboardEvent, restrictNumber: number, modalValue: string) {
+  public onKeyUp(event: KeyboardEvent, restrictNumber: number, field: 'hours' | 'minutes') {
     if (!['Backspace', 'Delete'].includes(event.key)) {
       const inputElement = event.target as HTMLInputElement;
       if (Number(inputElement.value) > restrictNumber) {
-        inputElement.value = this[modalValue] = restrictNumber.toString();
+        inputElement.value = this[field] = restrictNumber.toString();
       }
     }
   }
@@ -311,9 +331,9 @@ export class TimeInputComponent extends BaseControlValueAccessor<string> {
   public setZeroBefore() {
     this.hours = this.hours ? this.hours.toString().padStart(2, '0') : '';
     this.minutes = this.minutes ? this.minutes.toString().padStart(2, '0') : '';
-    this.value = this.selectedHoursOrMinuts();
+    this.value = this.formatTimeValue();
   }
-  public acceptNumberOnly(event: any): boolean {
+  public acceptNumberOnly(event: KeyboardEvent): boolean {
     const charCode = event.which ? event.which : event.keyCode;
     if (charCode > 31 && (charCode < 48 || charCode > 57)) {
       return false;

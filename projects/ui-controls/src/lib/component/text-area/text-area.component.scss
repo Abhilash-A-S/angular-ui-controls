@@ -1,4 +1,13 @@
 :host {
-    display: inline-block;
-    width: 100%;
+  display: inline-block;
+  width: 100%;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+textarea {
+  resize: none;
 }

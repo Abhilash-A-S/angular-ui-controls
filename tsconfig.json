@@ -9,13 +9,17 @@
     "importHelpers": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "lib": ["ES2022", "DOM"],
-    "paths": { "@abhilash-as/angular-ui-controls": ["dist/ui-controls"] }
+    "paths": {
+      "angular-ui-controls": ["dist/ui-controls"],
+      "angular-ui-controls/forms": ["dist/ui-controls/forms"],
+      "angular-ui-controls/text-input": ["dist/ui-controls/text-input"]
+    }
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
-    "strictTemplates": false
+    "strictTemplates": true
   }
 }

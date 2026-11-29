@@ -1,16 +1,27 @@
-import { Component, EventEmitter, Input, Output, Optional, Self, ChangeDetectorRef } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  Optional,
+  Self,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { TranslateModule } from '@ngx-translate/core';
 import { SlideToggleFieldInfo } from './slide-toggle.interface';
-import { NgControl } from '@angular/forms';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-slide-toggle',
   standalone: true,
-  imports: [MaterialModule],
+  imports: [CommonModule, FormsModule, MatSlideToggleModule, TranslateModule],
   templateUrl: './slide-toggle.component.html',
   styleUrl: './slide-toggle.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
   /** Unique ID for the slide toggle */
@@ -31,20 +42,22 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
   }
 
   /**
-   * Two-way bound value for the toggle (true/false)
+   * Internal two-way bound value for the toggle (true/false)
    * @type boolean
    */
-  @Input()
-  get inputModelValue(): boolean {
+  get isChecked(): boolean {
     return !!this.value;
   }
-  set inputModelValue(val: boolean) {
-    if (this.preventToggleOnClick) {
-      return;
-    }
+  set isChecked(val: boolean) {
     this.value = val;
   }
-
+  /** @deprecated Use isChecked for direct component access. */
+  get inputModelValue(): boolean {
+    return this.isChecked;
+  }
+  set inputModelValue(value: boolean) {
+    this.isChecked = value;
+  }
 
   /**
    * Marks this control as required in its existing template; parent-form validators remain separately configured.
@@ -124,8 +137,9 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
    */
   @Output() readonly clicked = new EventEmitter<SlideToggleFieldInfo>();
 
-  constructor(@Optional() @Self() public override ngControl: NgControl,
-    private changeDetectorRef: ChangeDetectorRef
+  constructor(
+    @Optional() @Self() public override ngControl: NgControl,
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     super(ngControl, changeDetectorRef);
   }
@@ -137,12 +151,12 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
   private fieldInfo(): SlideToggleFieldInfo {
     let inputRef: Element | null = null;
     if (this.effectiveId) {
-      inputRef = document.querySelector(`#${this.effectiveId}`);
+      inputRef = typeof document === 'undefined' ? null : document.getElementById(this.effectiveId);
     }
     return {
-      ...inputRef && { inputRef: inputRef },
-      modelValue: this.inputModelValue,
-      textFieldName: this.fieldName
+      ...(inputRef && { inputRef: inputRef }),
+      modelValue: this.isChecked,
+      textFieldName: this.fieldName,
     };
   }
 
@@ -159,6 +173,7 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
       return;
     }
 
+    this.commitValue(event.checked);
     this.stateChange.emit(this.fieldInfo());
   }
 
@@ -180,10 +195,9 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
       changeValue.preventDefault();
       return;
     }
-    this.onTouchedCallback();
     this.clicked.emit({
       ...this.fieldInfo(),
-      changeEvent: changeValue
+      changeEvent: changeValue,
     });
   }
 
@@ -195,8 +209,7 @@ export class SlideToggleComponent extends BaseControlValueAccessor<boolean> {
     event.preventDefault();
     this.clicked.emit({
       ...this.fieldInfo(),
-      changeEvent: event
+      changeEvent: event,
     });
   }
-
 }

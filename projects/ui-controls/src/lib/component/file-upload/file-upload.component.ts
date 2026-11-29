@@ -1,17 +1,42 @@
-import { Component, EventEmitter, Input, Output, Optional, Self, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  Optional,
+  Self,
+  ChangeDetectorRef,
+  inject,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule, NgControl } from '@angular/forms';
-import { MaterialModule } from '../../material.module';
-import { UiUtilitiesModule } from '../../utilities';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import { UiIconsService } from 'angular-ui-controls/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-file-upload',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './file-upload.component.html',
-  styleUrl: './file-upload.component.scss'
+  styleUrl: './file-upload.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileUploadComponent extends BaseControlValueAccessor<any> {
+  private readonly _icons = inject(UiIconsService);
   /** HTML id attribute for the input element */
   protected rawInputId: string = '';
 
@@ -28,14 +53,6 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
   get inputId(): string {
     return this.rawInputId;
   }
-
-  /**
-   * Label text or translation key displayed for this control.
-   * @default ''
-   * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() label: string = '';
 
   /**
    * Hint text or translation key displayed while the control is empty.
@@ -57,7 +74,6 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
    * @type boolean
    */
   @Input() required: boolean = false;
-
 
   /**
    * File types allowed (e.g. '.csv, .xlsx', 'image/*', '.pdf')
@@ -112,6 +128,9 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
    */
   @Output() validationError = new EventEmitter<string>();
 
+  /** Allow multiple files independently of the visual drop zone. */
+  @Input() multiple: boolean | null = null;
+  private nativeFileInput?: HTMLInputElement;
   fileName: string = '';
   selectedFiles: FileList | null = null;
   isInvalidFile: boolean = false;
@@ -119,22 +138,24 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
   get acceptedFiles() {
     return this.accept?.replace(/\*\/\*|\./g, '');
   }
-  constructor(@Optional() @Self() public override ngControl: NgControl,
-    private changeDetectorRef: ChangeDetectorRef
+  constructor(
+    @Optional() @Self() public override ngControl: NgControl,
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     super(ngControl, changeDetectorRef);
   }
 
   override writeValue(value: any): void {
     super.writeValue(value);
+    if (!value && this.nativeFileInput) this.nativeFileInput.value = '';
     this.isInvalidFile = false;
     this.fileFormatErrorMessage = '';
     if (!value) {
       this.fileName = '';
       this.selectedFiles = null;
-    } else if (value instanceof File) {
+    } else if (typeof File !== 'undefined' && value instanceof File) {
       this.fileName = value.name;
-    } else if (value instanceof FileList) {
+    } else if (typeof FileList !== 'undefined' && value instanceof FileList) {
       this.selectedFiles = value;
       this.fileName = this.getFileNames(value);
     } else if (typeof value === 'string') {
@@ -147,11 +168,11 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
       return true;
     }
 
-    const acceptedTypes = this.accept.split(',').map(type => type.trim().toLowerCase());
+    const acceptedTypes = this.accept.split(',').map((type) => type.trim().toLowerCase());
     const fileName = file.name.toLowerCase();
     const fileType = file.type.toLowerCase();
 
-    return acceptedTypes.some(type => {
+    return acceptedTypes.some((type) => {
       if (type.startsWith('.')) {
         // Check file extension (e.g., '.csv')
         return fileName.endsWith(type);
@@ -167,10 +188,12 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
   }
 
   onFileChange(event: Event): void {
+    if (this.disabled) return;
     const input = event.target as HTMLInputElement;
+    this.nativeFileInput = input;
     if (input.files && input.files.length > 0) {
       const filesArray = Array.from(input.files);
-      const allValid = filesArray.every(file => this.validateFile(file));
+      const allValid = filesArray.every((file) => this.validateFile(file));
 
       if (!allValid) {
         this.isInvalidFile = true;
@@ -179,7 +202,7 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
         this.selectedFiles = null;
         input.value = ''; // Clear native input
 
-        this.onChangeCallback(null);
+        this.commitValue(null);
         this.onTouchedCallback();
         this.validationError.emit(this.fileFormatErrorMessage);
         return;
@@ -190,23 +213,25 @@ export class FileUploadComponent extends BaseControlValueAccessor<any> {
       this.selectedFiles = input.files;
       this.fileName = this.getFileNames(input.files);
 
-      this.onChangeCallback(this.selectedFiles);
+      this.commitValue(this.selectedFiles);
       this.onTouchedCallback();
       this.fileSelected.emit({
         files: this.selectedFiles,
         fileName: this.fileName,
-        fieldName: this.fieldName
+        fieldName: this.fieldName,
       });
     }
   }
 
   clearFile(event: MouseEvent): void {
     event.stopPropagation();
+    if (this.disabled) return;
+    this.nativeFileInput?.value && (this.nativeFileInput.value = '');
     this.fileName = '';
     this.selectedFiles = null;
     this.isInvalidFile = false;
     this.fileFormatErrorMessage = '';
-    this.onChangeCallback(null);
+    this.commitValue(null);
     this.onTouchedCallback();
     this.cleared.emit();
   }

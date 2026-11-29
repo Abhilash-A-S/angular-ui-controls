@@ -1,7 +1,7 @@
 export { ActionMenuComponent } from './lib/component/action-menu/action-menu.component';
 export { AdvancedSelectComponent } from './lib/component/advanced-select/advanced-select.component';
 export { AutocompleteComponent } from './lib/component/autocomplete/autocomplete.component';
-export { BaseControlValueAccessor } from './lib/component/base-control-value-accessor.directive';
+export { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 export { CheckboxComponent } from './lib/component/checkbox/checkbox.component';
 export { DatePickerComponent } from './lib/component/date-picker/date-picker.component';
 export { DateRangePickerComponent } from './lib/component/date-range-picker/date-range-picker.component';
@@ -15,18 +15,24 @@ export { RichTextEditorComponent } from './lib/component/rich-text-editor/rich-t
 export { RichTextEditorService } from './lib/component/rich-text-editor/rich-text-editor.service';
 export { SearchFilterComponent } from './lib/component/search-filter/search-filter.component';
 export { SearchInputComponent } from './lib/component/search-input/search-input.component';
-export { IsEmptyPipe } from './lib/component/searchable-select/is-empty.pipe';
-export { SearchableSelectComponent } from './lib/component/searchable-select/searchable-select.component';
+export { IsEmptyPipe } from 'angular-ui-controls/forms';
+export { SearchableSelectComponent } from 'angular-ui-controls/forms';
 export { SegmentedControlComponent } from './lib/component/segmented-control/segmented-control.component';
 export { SelectionListComponent } from './lib/component/selection-list/selection-list.component';
 export { SlideToggleComponent } from './lib/component/slide-toggle/slide-toggle.component';
 export { TextAreaComponent } from './lib/component/text-area/text-area.component';
-export { TextInputComponent } from './lib/component/text-input/text-input.component';
+export { TextInputComponent } from 'angular-ui-controls/forms';
 export { TimeInputComponent } from './lib/component/time-input/time-input.component';
 export { TimePickerComponent } from './lib/component/time-picker/time-picker.component';
 export { AutoPopulateCurrentDateDirective } from './lib/directive/auto-populate-current-date.directive';
-export { PreventClipboardDirective } from './lib/directive/prevent-clipboard.directive';
+export { PreventClipboardDirective } from 'angular-ui-controls/forms';
 export { MaterialModule } from './lib/material.module';
 export { LibraryCommonService } from './lib/services/library-common.service';
 export { UiInputsModule } from './lib/ui-inputs.module';
-export * from './lib/utilities';
+export * from 'angular-ui-controls/forms';
+
+export { RadioButtonComponent as RadioGroupComponent } from './lib/component/radio-button/radio-button.component';
+export type { TabOption as SegmentOption } from './lib/component/segmented-control/segmented-control.component';
+
+export { LibraryCommonService as LanguageService } from './lib/services/library-common.service';
+export type { SearchFilterValue } from './lib/component/search-filter/search-filter.component';

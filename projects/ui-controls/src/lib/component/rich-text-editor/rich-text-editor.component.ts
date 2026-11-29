@@ -1,6 +1,17 @@
-import { Component, EventEmitter, Input, Output, OnInit, inject, DestroyRef, Optional, Self, ChangeDetectorRef } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import DecoupledEditor from '@ckeditor/ckeditor5-build-decoupled-document';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  inject,
+  DestroyRef,
+  Optional,
+  Self,
+  ChangeDetectorRef,
+} from '@angular/core';
+
 import { RichTextEditorService } from './rich-text-editor.service';
 import RichTextEditorImageUpload from './rich-text-editor-image-upload';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
@@ -8,7 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { LibraryCommonService } from '../../services/library-common.service';
 import { Language } from '../../models/language-model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 import { NgControl } from '@angular/forms';
 
 @Component({
@@ -16,21 +27,36 @@ import { NgControl } from '@angular/forms';
   standalone: true,
   imports: [FormsModule, CKEditorModule],
   templateUrl: './rich-text-editor.component.html',
-  styleUrl: './rich-text-editor.component.scss'
+  styleUrl: './rich-text-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RichTextEditorComponent extends BaseControlValueAccessor<string> implements OnInit {
-
   /** Controls editor rendering (used for language reload) */
   public showEditor: boolean = true;
+  /** CKEditor license configuration; GPL requires a GPL-compatible use case. */
+  @Input() licenseKey = 'GPL';
 
   /** CKEditor decoupled editor reference */
-  public decoupledEditor: any = DecoupledEditor;
+  public decoupledEditor: any;
+  public editorLoadError = false;
+  reportError(error: unknown): void {
+    this.editorLoadError = true;
+    this.editorLoadFailed.emit(error);
+    this.changeDetectorRef.markForCheck();
+  }
+  @Output() editorLoadFailed = new EventEmitter<unknown>();
 
   /** Injected text editor configuration service */
   private textEditorService = inject(RichTextEditorService);
 
   /** CKEditor configuration object */
-  public editorConfig: any = { ...this.textEditorService.TEXT_EDITOR_CONFIG };
+  public editorConfig: any = {
+    ...this.textEditorService.TEXT_EDITOR_CONFIG,
+    toolbar: {
+      ...this.textEditorService.TEXT_EDITOR_CONFIG.toolbar,
+      items: [...this.textEditorService.TEXT_EDITOR_CONFIG.toolbar.items],
+    },
+  };
 
   /** Unique input identifier */
   protected rawInputId: string = '';
@@ -50,17 +76,15 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
   }
 
   /**
-   * Direct binding to the component model, backed by its existing value accessor.
+   * Internal model getter/setter backed by the shared control value.
    * @type string
    */
-  @Input()
   get modelValue(): string {
     return this.value || '';
   }
   set modelValue(val: string) {
     this.value = val;
   }
-
 
   /**
    * Toolbar item identifiers removed from the editor configuration.
@@ -78,58 +102,23 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
   @Input() editorType: string | number = '';
 
   /**
-   * Enables or disables resize option
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() resize: boolean = false;
-
-  /**
-   * Clipboard restriction flag retained with its current wiring. The local uiPreventClipboard directive blocks copy, cut, and paste when true.
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() preventCopyPasteCut: boolean = false;
-
-  /**
-   * Label text or translation key displayed for this control.
+   * Error message or translation key displayed when validation fails.
    * @default ''
    * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
-  @Input() label: string = '';
-
-  /**
-   * Displays validation error state
-   * @default false
-   * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() error: boolean = false;
+  @Input() errorMessage: string = '';
 
   /**
    * Marks this control as required in its existing template; parent-form validators remain separately configured.
    * @default false
    * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() required: boolean = false;
-
-  /**
-   * Consumer-defined field identifier included in event metadata. Existing event payload key names are preserved.
-   * @type string | number
-   * @renamedFrom textFieldName
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
-   */
-  @Input() fieldName!: string | number;
 
   /**
    * Hint text or translation key displayed while the control is empty.
    * @default ''
    * @type string
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() placeholder: string = '';
 
@@ -137,7 +126,6 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * Requests the existing read-only behavior without disabling the parent form control.
    * @default false
    * @type boolean
-   * @remarks Retained input; no consumer of this setting is present in the supplied class/template.
    */
   @Input() readonly: boolean = false;
 
@@ -158,7 +146,7 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
   constructor(
     private libraryCommonService: LibraryCommonService,
     @Optional() @Self() public override ngControl: NgControl,
-    private changeDetectorRef: ChangeDetectorRef
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     super(ngControl, changeDetectorRef);
   }
@@ -171,7 +159,46 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
    * @returns void
    */
   ngOnInit(): void {
-    this.CheckRemoveToolList();
+    this.configureToolbar();
+    this.editorConfig.placeholder = this.placeholder;
+    this.editorConfig.licenseKey = this.licenseKey;
+    if (typeof window !== 'undefined') {
+      import('./editor-build')
+        .then((editor) => {
+          if (this.destroyRef.destroyed) return;
+          this.editorConfig.plugins = [
+            editor.Essentials,
+            editor.Paragraph,
+            editor.Bold,
+            editor.Italic,
+            editor.Underline,
+            editor.Strikethrough,
+            editor.Heading,
+            editor.Font,
+            editor.Alignment,
+            editor.Link,
+            editor.Image,
+            editor.ImageUpload,
+            editor.ImageToolbar,
+            editor.ImageCaption,
+            editor.ImageStyle,
+            editor.ImageResize,
+            editor.Table,
+            editor.TableToolbar,
+            editor.List,
+            editor.ListProperties,
+            editor.BlockQuote,
+            editor.Indent,
+            editor.IndentBlock,
+          ];
+          this.decoupledEditor = editor.DecoupledEditor;
+          this.changeDetectorRef.markForCheck();
+        })
+        .catch((error) => {
+          if (this.destroyRef.destroyed) return;
+          this.reportError(error);
+        });
+    }
     this.libraryCommonService
       .getLanguageChange()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -179,72 +206,68 @@ export class RichTextEditorComponent extends BaseControlValueAccessor<string> im
         this.editorConfig.language = language.value;
         this.showEditor = false;
         setTimeout(() => {
+          if (this.destroyRef.destroyed) return;
           this.showEditor = true;
+          this.changeDetectorRef.markForCheck();
         });
       });
   }
 
   /**
- * Filters CKEditor toolbar items
- * Removes tools listed in hiddenToolbarItems input
- *
- * @returns void
- */
-  CheckRemoveToolList(): void {
-    this.editorConfig.toolbar.items = this.editorConfig
-      .toolbar
-      .items
-      .filter((toolbar: string) => !this.hiddenToolbarItems.includes(toolbar));
+   * Filters CKEditor toolbar items
+   * Removes tools listed in hiddenToolbarItems input
+   *
+   * @returns void
+   */
+  configureToolbar(): void {
+    this.editorConfig.toolbar.items = this.editorConfig.toolbar.items.filter(
+      (toolbar: string) => !this.hiddenToolbarItems.includes(toolbar),
+    );
   }
 
   /**
- * CKEditor ready callback
- * - Moves toolbar above editable area
- * - Registers custom image upload adapter
- *
- * @param editor CKEditor instance
- * @returns void
- */
+   * CKEditor ready callback
+   * - Moves toolbar above editable area
+   * - Registers custom image upload adapter
+   *
+   * @param editor CKEditor instance
+   * @returns void
+   */
   onReady(editor: any): void {
+    this.editorLoadError = false;
     editor.ui
       .getEditableElement()
-      .parentElement.insertBefore(
-        editor.ui.view.toolbar.element,
-        editor.ui.getEditableElement()
-      );
+      .parentElement.insertBefore(editor.ui.view.toolbar.element, editor.ui.getEditableElement());
 
-    editor.plugins.get('FileRepository').createUploadAdapter = (
-      loader: any
-    ) => {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
       return new RichTextEditorImageUpload(loader, editor.config);
     };
   }
 
   /**
- * Handles editor content change
- * Emits updated value to parent component
- *
- * @returns void (emits modelChange)
- */
+   * Handles editor content change
+   * Emits updated value to parent component
+   *
+   * @returns void (emits modelChange)
+   */
   onChangeHandler(): void {
     this.modelChange.emit({
       editorType: this.editorType,
-      modelValue: this.modelValue
+      modelValue: this.modelValue,
     });
   }
 
   /**
- * Handles editor blur event
- * Reserved for future validation or touch handling
- *
- * @returns void
- */
+   * Handles editor blur event
+   * Reserved for future validation or touch handling
+   *
+   * @returns void
+   */
   onBlurHandler(): void {
     this.onTouchedCallback();
     this.blurred.emit({
       editorType: this.editorType,
-      modelValue: this.modelValue
+      modelValue: this.modelValue,
     });
   }
-
 }

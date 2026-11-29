@@ -1,15 +1,23 @@
-:host{
-    width: 100%;
-    display: inline-block;
+@use '../../styles/utilities';
+@include utilities.layout('d-flex', 'me-1', 'text-danger');
+
+:host {
+  width: 100%;
+  display: inline-block;
 }
 
 .single-line-option-text {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .single-line-viewport {
-    overflow-x: hidden;
+  overflow-x: hidden;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
 }

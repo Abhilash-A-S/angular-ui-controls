@@ -1,11 +1,16 @@
-:host{
-    display: inline-block;
-    width: 100%;
+:host {
+  display: inline-block;
+  width: 100%;
 }
 
 .single-line-option-text {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
 }

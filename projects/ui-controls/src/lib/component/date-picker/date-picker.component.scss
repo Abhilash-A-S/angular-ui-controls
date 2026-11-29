@@ -5,7 +5,7 @@
 
 .datepicker-footer {
   .today-date {
-    color: var(--bs-primary);
+    color: var(--ui-primary-color, var(--bs-primary, #155db5));
     cursor: pointer;
     display: flex;
     font-size: 1rem;
@@ -13,4 +13,9 @@
     justify-content: center;
     margin-bottom: 15px;
   }
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
 }

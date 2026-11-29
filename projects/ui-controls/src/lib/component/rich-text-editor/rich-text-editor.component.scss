@@ -1,10 +1,5 @@
 ::ng-deep {
-  .ck-powered-by {
-    display: none;
-  }
-
   .ck-editor__editable_inline {
-
     ul,
     ol {
       padding-left: 30px !important;
@@ -14,19 +9,22 @@
 
 :host ::ng-deep {
   .ck-editor__editable_inline {
-    min-height: 320px !important;
-    border: 1px solid #ccced1;
+    min-height: 280px !important;
+    border: 1px solid var(--mat-sys-outline-variant, var(--ui-editor-border, #cbd5e1));
     border-top: 0;
+    background-color: var(--mat-sys-surface, var(--ui-editor-bg, #ffffff));
+    color: var(--mat-sys-on-surface, var(--ui-editor-text, inherit));
     overflow: auto;
   }
 }
 
 :host ::ng-deep {
   .ck-toolbar {
-    border-top: 0 !important;
-    border-left: 0 !important;
-    border-right: 0px !important;
-    background-color: #eefafe !important;
+    border: 1px solid var(--mat-sys-outline-variant, var(--ui-editor-border, #cbd5e1)) !important;
+    background-color: var(
+      --mat-sys-surface-container,
+      var(--ui-editor-toolbar-bg, #f1f5f9)
+    ) !important;
   }
 
   span {
@@ -46,13 +44,14 @@
     &.ck-list__item {
       .ck-button {
         &.ck-on {
-          background-color: #007ba2 !important;
+          background-color: var(--mat-sys-primary, var(--ui-primary-color, #155db5)) !important;
+          color: var(--mat-sys-on-primary, var(--ui-primary-text, #ffffff)) !important;
         }
       }
     }
   }
 
   .ck.ck-list__item .ck-button.ck-on:hover:not(.ck-disabled) {
-    background-color: #046988 !important;
+    background-color: var(--mat-sys-primary, var(--ui-primary-hover, #155db5)) !important;
   }
 }

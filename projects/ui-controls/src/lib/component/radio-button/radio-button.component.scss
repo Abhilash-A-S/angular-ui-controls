@@ -1,8 +1,11 @@
-:host{
-    max-width: 100%;
-    .mat-mdc-radio-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .5rem;
-    }
+@use '../../styles/utilities';
+@include utilities.layout('d-flex', 'gap-2', 'text-truncate', 'w-100');
+
+:host {
+  max-width: 100%;
+  .mat-mdc-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
 }

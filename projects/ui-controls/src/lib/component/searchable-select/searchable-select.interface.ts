@@ -5,9 +5,13 @@ import { MatSelectChange } from '@angular/material/select';
  */
 export interface SearchableSelectFieldInfo {
   /** Current value(s) bound to the select */
+  value: any;
+  /** @deprecated Use value. */
   modelValue: any;
 
   /** Field identifier used in parent component */
+  fieldName: string | number;
+  /** @deprecated Use fieldName. */
   textFieldName: string | number;
 
   /** Optional reference to native input element */
@@ -17,10 +21,9 @@ export interface SearchableSelectFieldInfo {
 /**
  * Selection change event payload
  */
-export interface SearchableSelectSelectionChangeEvent
-  extends SearchableSelectFieldInfo {
+export interface SearchableSelectSelectionChangeEvent extends SearchableSelectFieldInfo {
   /** MatSelect change event containing selected value(s) */
-  selectionChange: MatSelectChange;
+  selectionChange: MatSelectChange | null;
 }
 
 /**
@@ -36,6 +39,8 @@ export interface SearchableSelectToggleAllEvent extends SearchableSelectFieldInf
  */
 export interface SearchableSelectOpenCloseEvent extends SearchableSelectFieldInfo {
   /** Boolean indicating whether the dropdown is opened or closed */
+  isOpen: boolean;
+  /** @deprecated Use isOpen. */
   selectionChange: boolean;
 }
 
@@ -60,5 +65,8 @@ export interface SearchableSelectOptionItem {
  * Single selectable option type
  * Can be primitive (string/number) or an object with arbitrary keys
  */
-export type SearchableSelectOption = string | number | SearchableSelectOptionItem | Record<string, any>;
-
+export type SearchableSelectOption =
+  | string
+  | number
+  | SearchableSelectOptionItem
+  | Record<string, any>;

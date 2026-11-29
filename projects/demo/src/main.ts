@@ -1,134 +1,287 @@
-import { Component } from "@angular/core";
-import { bootstrapApplication } from "@angular/platform-browser";
-import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
-import { provideHttpClient } from "@angular/common/http";
-import { FormsModule } from "@angular/forms";
-import { provideTranslateService } from "@ngx-translate/core";
+import { Component, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideHttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { provideTranslateService } from '@ngx-translate/core';
 import {
-  TextInputComponent,
-  NumberInputComponent,
+  ActionMenuComponent,
+  AdvancedSelectComponent,
+  AutocompleteComponent,
   CheckboxComponent,
-  SearchableSelectComponent,
   DatePickerComponent,
+  DateRangePickerComponent,
+  DateTimePickerComponent,
+  FileUploadComponent,
+  NumberInputComponent,
+  PasswordInputComponent,
+  PdfViewerComponent,
+  RadioButtonComponent,
+  RichTextEditorComponent,
+  SearchFilterComponent,
+  SearchFilterValue,
+  SearchInputComponent,
+  SearchableSelectComponent,
+  SegmentOption,
+  SegmentedControlComponent,
+  SelectionListComponent,
+  SlideToggleComponent,
   TextAreaComponent,
-} from "@abhilash-as/angular-ui-controls";
+  TextInputComponent,
+  TimeInputComponent,
+  TimePickerComponent,
+} from 'angular-ui-controls';
+
+type DemoCategory = 'all' | 'inputs' | 'selects' | 'datetime' | 'selection' | 'media';
+
+interface ControlNavItem {
+  id: string;
+  label: string;
+  category: Exclude<DemoCategory, 'all'>;
+}
+
 @Component({
-  selector: "demo-root",
+  selector: 'demo-root',
   standalone: true,
   imports: [
+    DatePipe,
     FormsModule,
-    TextInputComponent,
-    NumberInputComponent,
+    MatButtonModule,
+    MatMenuModule,
+    ActionMenuComponent,
+    AdvancedSelectComponent,
+    AutocompleteComponent,
     CheckboxComponent,
-    SearchableSelectComponent,
     DatePickerComponent,
+    DateRangePickerComponent,
+    DateTimePickerComponent,
+    FileUploadComponent,
+    NumberInputComponent,
+    PasswordInputComponent,
+    PdfViewerComponent,
+    RadioButtonComponent,
+    RichTextEditorComponent,
+    SearchFilterComponent,
+    SearchInputComponent,
+    SearchableSelectComponent,
+    SegmentedControlComponent,
+    SelectionListComponent,
+    SlideToggleComponent,
     TextAreaComponent,
+    TextInputComponent,
+    TimeInputComponent,
+    TimePickerComponent,
   ],
-  template: ` <header>
-      <span>ANGULAR UI CONTROLS</span
-      ><a href="https://github.com/Abhilash-A-S/angular-ui-controls"
-        >GitHub ↗</a
-      >
-    </header>
-    <main>
-      <p class="eyebrow">COMPONENT PLAYGROUND · ANGULAR 20</p>
-      <h1>Consistent controls.<br />Built for your forms.</h1>
-      <p class="intro">
-        Explore the first controls in the independent library. These examples
-        use real Angular Forms bindings.
-      </p>
-      <section>
-        <article>
-          <h2>Text input</h2>
-          <ui-text-input inputId="name" label="Your name" [(ngModel)]="name" />
-          <p>Value: {{ name || "Empty" }}</p>
-        </article>
-        <article>
-          <h2>Number input</h2>
-          <ui-number-input
-            inputId="quantity"
-            label="Quantity"
-            [(ngModel)]="quantity"
-            [minValue]="0"
-            [maxValue]="100"
-            [allowDecimal]="false"
-          />
-          <p>Range: 0–100; bounds apply on blur.</p>
-        </article>
-        <article>
-          <h2>Searchable select</h2>
-          <ui-searchable-select
-            inputId="department"
-            label="Department"
-            [(ngModel)]="department"
-            [options]="departments"
-            labelKey="name"
-            valueKey="id"
-            [hideAllOption]="true"
-          />
-          <p>Value: {{ department || "None" }}</p>
-        </article>
-        <article>
-          <h2>Date picker</h2>
-          <ui-date-picker
-            inputId="date"
-            label="Choose a date"
-            [(ngModel)]="date"
-          />
-        </article>
-        <article>
-          <h2>Checkbox</h2>
-          <ui-checkbox
-            inputId="updates"
-            label="Receive updates"
-            [(ngModel)]="updates"
-          />
-          <p>Checked: {{ updates }}</p>
-        </article>
-        <article>
-          <h2>Highlighted textarea</h2>
-          <ui-text-area
-            inputId="notes"
-            label="Notes"
-            [(ngModel)]="notes"
-            [useAbbreviationHighlight]="true"
-            [abbreviationList]="abbreviations"
-            [restrictedWords]="restricted"
-            [maxLength]="300"
-          />
-          <p>
-            Try “API” or “restricted”. Highlighting is local and uses safe text
-            rendering.
-          </p>
-        </article>
-      </section>
-      <footer>
-        Development preview · Package publication is not configured
-        automatically.
-      </footer>
-    </main>`,
+  templateUrl: './app.component.html',
 })
-class DemoComponent {
-  name = "";
+class DemoComponent implements OnInit {
+  theme: 'light' | 'dark' = 'light';
+  activeCategory: DemoCategory = 'all';
+  filterQuery = '';
+
+  categories: { id: DemoCategory; label: string }[] = [
+    { id: 'all', label: 'All (23)' },
+    { id: 'inputs', label: 'Text & Search' },
+    { id: 'selects', label: 'Selects' },
+    { id: 'datetime', label: 'Date & Time' },
+    { id: 'selection', label: 'Choices & Toggles' },
+    { id: 'media', label: 'Files, Rich Text & PDF' },
+  ];
+
+  controlLinks: ControlNavItem[] = [
+    { id: 'ctrl-text-input', label: 'Text input', category: 'inputs' },
+    { id: 'ctrl-number-input', label: 'Number input', category: 'inputs' },
+    { id: 'ctrl-password-input', label: 'Password input', category: 'inputs' },
+    { id: 'ctrl-search-input', label: 'Search input', category: 'inputs' },
+    { id: 'ctrl-search-filter', label: 'Search filter', category: 'inputs' },
+    { id: 'ctrl-text-area', label: 'Highlighted textarea', category: 'inputs' },
+    { id: 'ctrl-autocomplete', label: 'Autocomplete', category: 'selects' },
+    { id: 'ctrl-searchable-select', label: 'Searchable select', category: 'selects' },
+    { id: 'ctrl-advanced-select', label: 'Advanced select', category: 'selects' },
+    { id: 'ctrl-date-picker', label: 'Date picker', category: 'datetime' },
+    { id: 'ctrl-date-range-picker', label: 'Date range picker', category: 'datetime' },
+    { id: 'ctrl-date-time-picker', label: 'Date time picker', category: 'datetime' },
+    { id: 'ctrl-time-picker', label: 'Time picker', category: 'datetime' },
+    { id: 'ctrl-time-input', label: 'Time input', category: 'datetime' },
+    { id: 'ctrl-checkbox', label: 'Checkbox', category: 'selection' },
+    { id: 'ctrl-slide-toggle', label: 'Slide toggle', category: 'selection' },
+    { id: 'ctrl-radio-button', label: 'Radio button', category: 'selection' },
+    { id: 'ctrl-segmented-control', label: 'Segmented control', category: 'selection' },
+    { id: 'ctrl-selection-list', label: 'Selection list', category: 'selection' },
+    { id: 'ctrl-action-menu', label: 'Action menu', category: 'media' },
+    { id: 'ctrl-file-upload', label: 'File upload', category: 'media' },
+    { id: 'ctrl-rich-text-editor', label: 'Rich text editor', category: 'media' },
+    { id: 'ctrl-pdf-viewer', label: 'PDF viewer', category: 'media' },
+  ];
+
+  name = '';
   quantity = 1;
-  department = null;
-  date = null;
+  password = '';
+  searchText = '';
+  searchFilter: SearchFilterValue | null = { searchVal: '', selectVal: null };
+  department: number | null = null;
+  advancedDepartments: number[] = [];
+  country: string | null = null;
+  date: Date | null = null;
+  dateRange: { start: Date | null; end: Date | null } = { start: null, end: null };
+  dateTime: Date | null = null;
+  time = '';
+  timePicker = '';
   updates = false;
-  notes = "API integration";
+  notificationsEnabled = true;
+  priority = 'medium';
+  segment = 'daily';
+  selectedFeatures: string[] = ['dark-mode'];
+  uploadedFiles: File[] | File | null = null;
+  richContent =
+    (typeof localStorage !== 'undefined'
+      ? localStorage.getItem('ui-controls-editor-draft')
+      : null) ?? '<p>Rich text <strong>content</strong>.</p>';
+  draftStatus = '';
+  notes = 'API integration';
+  lastAction = '';
+  pdfUrl = '';
+
   departments = [
-    { id: 1, name: "Engineering" },
-    { id: 2, name: "Design" },
-    { id: 3, name: "Support" },
+    { id: 1, name: 'Engineering' },
+    { id: 2, name: 'Design' },
+    { id: 3, name: 'Support' },
+    ...Array.from({ length: 75 }, (_, i) => ({ id: i + 4, name: 'Regional office ' + (i + 1) })),
   ];
-  abbreviations = [
-    { abbreviation: "API", remarks: "Application Programming Interface" },
+  groupedRoles = [
+    {
+      groupName: 'Engineering',
+      items: [
+        { id: 101, name: 'Frontend' },
+        { id: 102, name: 'Backend' },
+      ],
+    },
+    {
+      groupName: 'Product',
+      items: [
+        { id: 201, name: 'Designer' },
+        { id: 202, name: 'PM' },
+      ],
+    },
   ];
-  restricted = [{ word: "restricted" }];
+  countries = [
+    { code: 'IN', label: 'India' },
+    { code: 'US', label: 'United States' },
+    { code: 'DE', label: 'Germany' },
+    { code: 'JP', label: 'Japan' },
+  ];
+  priorities = [
+    { value: 'low', label: 'Low' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'high', label: 'High' },
+  ];
+  segmentOptions: SegmentOption[] = [
+    { label: 'Daily', value: 'daily' },
+    { label: 'Weekly', value: 'weekly' },
+    { label: 'Monthly', value: 'monthly' },
+  ];
+  featureOptions = [
+    { id: 'dark-mode', name: 'Dark mode' },
+    { id: 'email-digest', name: 'Email digest' },
+    { id: 'audit-log', name: 'Audit log' },
+  ];
+  menuItems = [
+    { label: 'Edit', action: 'edit' },
+    { label: 'Duplicate', action: 'duplicate' },
+    { label: 'Archive', action: 'archive', disabled: true },
+  ];
+  abbreviations = [{ abbreviation: 'API', remarks: 'Application Programming Interface' }];
+  restricted = [{ word: 'restricted' }];
+
+  ngOnInit(): void {
+    const saved =
+      typeof localStorage !== 'undefined' ? localStorage.getItem('ui-demo-theme') : null;
+    if (saved === 'dark' || saved === 'light') {
+      this.applyTheme(saved);
+    } else if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-color-scheme: dark)').matches
+    ) {
+      this.applyTheme('dark');
+    } else {
+      this.applyTheme('light');
+    }
+  }
+
+  toggleTheme(): void {
+    this.applyTheme(this.theme === 'light' ? 'dark' : 'light');
+  }
+
+  private applyTheme(next: 'light' | 'dark'): void {
+    this.theme = next;
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', next);
+    }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('ui-demo-theme', next);
+    }
+  }
+
+  get visibleNavLinks(): ControlNavItem[] {
+    return this.controlLinks.filter((item) => this.isVisible(item.category, item.label));
+  }
+
+  isVisible(category: Exclude<DemoCategory, 'all'>, keywords: string): boolean {
+    const catMatch = this.activeCategory === 'all' || this.activeCategory === category;
+    if (!catMatch) return false;
+    const q = this.filterQuery.trim().toLowerCase();
+    return !q || keywords.toLowerCase().includes(q);
+  }
+
+  jumpToControl(id: string): void {
+    if (typeof document === 'undefined') return;
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  uploadedFileLabel(): string {
+    if (!this.uploadedFiles) return 'None';
+    const list = Array.isArray(this.uploadedFiles) ? this.uploadedFiles : [this.uploadedFiles];
+    return list.length ? list.map((file) => file.name).join(', ') : 'None';
+  }
+
+  advancedSelectionLabel(): string {
+    if (!this.advancedDepartments?.length) return 'None';
+    return this.advancedDepartments
+      .map((item: unknown) => {
+        if (item && typeof item === 'object') {
+          const obj = item as { name?: string; id?: number | string };
+          return obj.name && obj.id != null
+            ? `${obj.name} (${obj.id})`
+            : String(obj.name ?? obj.id ?? '');
+        }
+        return String(item);
+      })
+      .join(', ');
+  }
+
+  saveDraft(): void {
+    try {
+      localStorage.setItem('ui-controls-editor-draft', this.richContent);
+      this.draftStatus = 'Draft saved in this browser.';
+    } catch {
+      this.draftStatus = 'Browser storage is unavailable.';
+    }
+  }
+
+  loadSamplePdf(): void {
+    const samplePdf = '%PDF-1.1\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF';
+    const blob = new Blob([samplePdf], { type: 'application/pdf' });
+    this.pdfUrl = URL.createObjectURL(blob);
+  }
 }
+
 bootstrapApplication(DemoComponent, {
   providers: [
     provideAnimationsAsync(),
     provideHttpClient(),
-    provideTranslateService({ lang: "en", fallbackLang: "en" }),
+    provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
   ],
 }).catch(console.error);

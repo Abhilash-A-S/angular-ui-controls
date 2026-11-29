@@ -1,17 +1,44 @@
-import { Component, ChangeDetectorRef, EventEmitter, Input, Output, Optional, Self } from '@angular/core';
-import { MaterialModule } from '../../material.module';
-import { UiUtilitiesModule } from '../../utilities';
-import { MatSelectionListChange } from '@angular/material/list';
-import { SelectionListFieldInfo, SelectionListSelectionChangeEvent, SelectionListModelChangeEvent } from './selection-list.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ChangeDetectorRef,
+  EventEmitter,
+  Input,
+  Output,
+  Optional,
+  Self,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatListModule, MatSelectionListChange } from '@angular/material/list';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
+import { UiUtilitiesModule } from 'angular-ui-controls/forms';
+import {
+  SelectionListFieldInfo,
+  SelectionListSelectionChangeEvent,
+  SelectionListModelChangeEvent,
+} from './selection-list.interface';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
   selector: 'ui-selection-list',
   standalone: true,
-  imports: [MaterialModule, UiUtilitiesModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatListModule,
+    MatSelectModule,
+    MatTooltipModule,
+    TranslateModule,
+    UiUtilitiesModule,
+  ],
   templateUrl: './selection-list.component.html',
-  styleUrl: './selection-list.component.scss'
+  styleUrl: './selection-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectionListComponent extends BaseControlValueAccessor<any> {
   // Unique ID for the selection list element
@@ -59,7 +86,6 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
    */
   @Input() required: boolean = false;
 
-
   /**
    * Enables the existing multiple-selection mode.
    * @default true
@@ -104,7 +130,8 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
    * @remarks Payload shape is unchanged; see the emitting handler for field metadata.
    * @renamedFrom onSelectionChange
    */
-  @Output() selectionChange: EventEmitter<SelectionListSelectionChangeEvent> = new EventEmitter<SelectionListSelectionChangeEvent>();
+  @Output() selectionChange: EventEmitter<SelectionListSelectionChangeEvent> =
+    new EventEmitter<SelectionListSelectionChangeEvent>();
 
   /**
    * Emits when the component model-change handler runs.
@@ -112,30 +139,30 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
    * @remarks Payload shape is unchanged; see the emitting handler for field metadata.
    * @renamedFrom onModelChange
    */
-  @Output() modelChange: EventEmitter<SelectionListModelChangeEvent> = new EventEmitter<SelectionListModelChangeEvent>();
+  @Output() modelChange: EventEmitter<SelectionListModelChangeEvent> =
+    new EventEmitter<SelectionListModelChangeEvent>();
 
-  /** Internal model bound to selection list */
-  public get inputModelValue(): any {
+  /**
+   * Internal model getter/setter backed by the shared control value.
+   */
+  get modelValue(): any {
     return this.value;
   }
-  public set inputModelValue(val: any) {
+  set modelValue(val: any) {
     this.value = val;
   }
 
-  /**
-   * Direct binding to the component model, backed by its existing value accessor.
-   */
-  @Input()
-  get modelValue(): any {
-    return this.inputModelValue;
+  /** @deprecated Use value for direct component access. */
+  get inputModelValue(): any {
+    return this.value;
   }
-  set modelValue(val: any) {
-    this.inputModelValue = val;
+  set inputModelValue(value: any) {
+    this.value = value;
   }
 
   constructor(
     @Optional() @Self() public override ngControl: NgControl,
-    private changeDetectorRef: ChangeDetectorRef
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     super(ngControl, changeDetectorRef);
   }
@@ -147,12 +174,12 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
   private fieldInfo(): SelectionListFieldInfo {
     let inputRef = null;
     if (this.effectiveId) {
-      inputRef = document.querySelector(`#${this.effectiveId}`);
+      inputRef = typeof document === 'undefined' ? null : document.getElementById(this.effectiveId);
     }
     return {
       ...(inputRef && { inputRef }),
-      modelValue: this.inputModelValue,
-      textFieldName: this.fieldName
+      modelValue: this.value,
+      textFieldName: this.fieldName,
     };
   }
 
@@ -164,7 +191,7 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
   public modelValueChange(val: any): void {
     this.modelChange.emit({
       ...this.fieldInfo(),
-      modelChangeEvent: val
+      modelChangeEvent: val,
     });
   }
 
@@ -176,7 +203,7 @@ export class SelectionListComponent extends BaseControlValueAccessor<any> {
   public selectionChanged(changeValue: MatSelectionListChange): void {
     this.selectionChange.emit({
       ...this.fieldInfo(),
-      selectionChangeEvent: changeValue
+      selectionChangeEvent: changeValue,
     });
   }
 

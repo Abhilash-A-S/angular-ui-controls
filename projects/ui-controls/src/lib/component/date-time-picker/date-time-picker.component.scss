@@ -1,3 +1,6 @@
+@use '../../styles/utilities';
+@include utilities.layout('d-flex', 'flex-column', 'mb-2', 'text-primary');
+
 :host {
   display: inline-block;
   width: 100%;
@@ -6,4 +9,9 @@
 button:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
 }

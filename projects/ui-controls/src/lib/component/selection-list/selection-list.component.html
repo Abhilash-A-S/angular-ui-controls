@@ -1,6 +1,8 @@
 <div
   class="w-100 selection-list-wrapper"
-  [ngClass]="{ 'required-text': required && (!inputModelValue || (multiple && inputModelValue.length === 0)) }"
+  [ngClass]="{
+    'required-text': required && (!value || (multiple && value.length === 0)),
+  }"
 >
   @if (label) {
     <div class="selection-list-label mb-2">
@@ -9,10 +11,12 @@
   }
 
   <mat-selection-list
+    [attr.aria-label]="label | translate"
     [id]="effectiveId"
     [multiple]="multiple"
     [disabled]="disabled"
-    [(ngModel)]="inputModelValue"
+    [(ngModel)]="value"
+    (ngModelChange)="commitValue()"
     [ngModelOptions]="{ standalone: true }"
     (selectionChange)="selectionChanged($event)"
   >

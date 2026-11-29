@@ -1,3 +1,6 @@
+@use '../../styles/utilities';
+@include utilities.layout('fs-7', 'mb-2', 'mt-1', 'text-danger', 'w-100');
+
 :host {
   display: block;
   width: 100%;

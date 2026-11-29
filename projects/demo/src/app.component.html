@@ -1,0 +1,601 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">UI</span>
+      <span class="brand-name">angular-ui-controls</span>
+      <span class="badge">v0.1.0-rc.2</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+      >
+        @if (theme === 'dark') {
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            ></path>
+          </svg>
+          <span>Light</span>
+        } @else {
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>Dark</span>
+        }
+      </button>
+
+      <a
+        class="github-link"
+        href="https://github.com/Abhilash-A-S/angular-ui-controls"
+        target="_blank"
+        rel="noopener"
+      >
+        GitHub ↗
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-content">
+      <span class="eyebrow">ANGULAR 20 · STANDALONE · ONPUSH · STRICT TEMPLATES</span>
+      <h1>Consistent UI controls for Angular Forms</h1>
+      <p class="intro">
+        Interactive playground for all 23 standalone controls with live model bindings and
+        light/dark themes.
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <div class="category-pills" role="group" aria-label="Filter controls by category">
+        @for (cat of categories; track cat.id) {
+          <button
+            type="button"
+            class="pill"
+            [class.active]="activeCategory === cat.id"
+            [attr.aria-pressed]="activeCategory === cat.id"
+            (click)="activeCategory = cat.id"
+          >
+            {{ cat.label }}
+          </button>
+        }
+      </div>
+
+      <div class="filter-box">
+        <input
+          type="search"
+          class="filter-input"
+          placeholder="Filter controls..."
+          [(ngModel)]="filterQuery"
+          aria-label="Filter controls"
+        />
+      </div>
+    </div>
+
+    <nav class="control-nav" aria-label="Jump to control">
+      @for (item of visibleNavLinks; track item.id) {
+        <button type="button" class="nav-chip" (click)="jumpToControl(item.id)">
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+  </section>
+
+  <section class="grid">
+    @if (isVisible('inputs', 'text input ui-text-input name')) {
+      <article class="card" id="ctrl-text-input">
+        <div class="card-head">
+          <h2>Text input</h2>
+          <code>&lt;ui-text-input&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-text-input inputId="name" label="Your name" [(ngModel)]="name" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Value: {{ name || 'Empty' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('inputs', 'number input ui-number-input quantity numeric')) {
+      <article class="card" id="ctrl-number-input">
+        <div class="card-head">
+          <h2>Number input</h2>
+          <code>&lt;ui-number-input&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-number-input
+            inputId="quantity"
+            label="Quantity"
+            [(ngModel)]="quantity"
+            [minValue]="0"
+            [maxValue]="100"
+            [allowDecimal]="false"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Range 0–100 · Value: {{ quantity }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('inputs', 'password input ui-password-input secret')) {
+      <article class="card" id="ctrl-password-input">
+        <div class="card-head">
+          <h2>Password input</h2>
+          <code>&lt;ui-password-input&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-password-input inputId="password" label="Password" [(ngModel)]="password" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Length: {{ password.length }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('inputs', 'search input ui-search-input query')) {
+      <article class="card" id="ctrl-search-input">
+        <div class="card-head">
+          <h2>Search input</h2>
+          <code>&lt;ui-search-input&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-search-input
+            inputId="searchText"
+            label="Search"
+            placeholder="Type to search..."
+            [(ngModel)]="searchText"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Query: {{ searchText || 'Empty' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('inputs', 'search filter ui-search-filter compound')) {
+      <article class="card" id="ctrl-search-filter">
+        <div class="card-head">
+          <h2>Search filter</h2>
+          <code>&lt;ui-search-filter&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-search-filter
+            inputId="searchFilter"
+            searchTextLabel="Search"
+            searchSelectLabel="Department filter"
+            [(ngModel)]="searchFilter"
+            [options]="departments"
+            labelKey="name"
+            valueKey="id"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">
+            Query: {{ searchFilter?.searchVal || 'Empty' }} · Filter:
+            {{ searchFilter?.selectVal ?? 'All' }}
+          </span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('inputs', 'text area textarea highlighted ui-text-area notes')) {
+      <article class="card" id="ctrl-text-area">
+        <div class="card-head">
+          <h2>Highlighted textarea</h2>
+          <code>&lt;ui-text-area&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-text-area
+            inputId="notes"
+            label="Notes"
+            [(ngModel)]="notes"
+            [useAbbreviationHighlight]="true"
+            [abbreviationList]="abbreviations"
+            [restrictedWords]="restricted"
+            [maxLength]="300"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Try “API” or “restricted” · {{ notes.length }} / 300</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selects', 'autocomplete ui-autocomplete country')) {
+      <article class="card" id="ctrl-autocomplete">
+        <div class="card-head">
+          <h2>Autocomplete</h2>
+          <code>&lt;ui-autocomplete&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-autocomplete
+            inputId="country"
+            label="Country"
+            [(ngModel)]="country"
+            [options]="countries"
+            labelKey="label"
+            valueKey="code"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Selected: {{ country || 'None' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selects', 'searchable select ui-searchable-select department')) {
+      <article class="card" id="ctrl-searchable-select">
+        <div class="card-head">
+          <h2>Searchable select</h2>
+          <code>&lt;ui-searchable-select&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-searchable-select
+            inputId="department"
+            label="Department"
+            [(ngModel)]="department"
+            [options]="departments"
+            labelKey="name"
+            valueKey="id"
+            [hideAllOption]="true"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Value: {{ department ?? 'None' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selects', 'advanced select grouped multi ui-advanced-select')) {
+      <article class="card" id="ctrl-advanced-select">
+        <div class="card-head">
+          <h2>Advanced select</h2>
+          <code>&lt;ui-advanced-select&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-advanced-select
+            inputId="advancedDepartments"
+            label="Roles (grouped)"
+            [(ngModel)]="advancedDepartments"
+            [options]="groupedRoles"
+            [grouped]="true"
+            groupLabelKey="groupName"
+            groupChildrenKey="items"
+            labelKey="name"
+            valueKey="id"
+            [multiple]="true"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Selected: {{ advancedSelectionLabel() }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('datetime', 'date picker ui-date-picker calendar')) {
+      <article class="card" id="ctrl-date-picker">
+        <div class="card-head">
+          <h2>Date picker</h2>
+          <code>&lt;ui-date-picker&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-date-picker inputId="date" label="Choose a date" [(ngModel)]="date" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Value: {{ (date | date: 'mediumDate') || 'None' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('datetime', 'date range picker ui-date-range-picker')) {
+      <article class="card" id="ctrl-date-range-picker">
+        <div class="card-head">
+          <h2>Date range picker</h2>
+          <code>&lt;ui-date-range-picker&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-date-range-picker
+            startInputId="rangeStart"
+            endInputId="rangeEnd"
+            label="Date range (start – end)"
+            startPlaceholder="Start date"
+            endPlaceholder="End date"
+            [(ngModel)]="dateRange"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">
+            {{ (dateRange.start | date: 'mediumDate') || 'Start' }} –
+            {{ (dateRange.end | date: 'mediumDate') || 'End' }}
+          </span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('datetime', 'date time picker datetime ui-date-time-picker')) {
+      <article class="card" id="ctrl-date-time-picker">
+        <div class="card-head">
+          <h2>Date time picker</h2>
+          <code>&lt;ui-date-time-picker&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-date-time-picker inputId="dateTime" label="Date & time" [(ngModel)]="dateTime" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Value: {{ (dateTime | date: 'short') || 'None' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('datetime', 'time picker ui-time-picker clock')) {
+      <article class="card" id="ctrl-time-picker">
+        <div class="card-head">
+          <h2>Time picker</h2>
+          <code>&lt;ui-time-picker&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-time-picker
+            inputId="timePicker"
+            label="Time picker (native 24h)"
+            [(ngModel)]="timePicker"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Value: {{ timePicker || 'None' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('datetime', 'time input ui-time-input duration hours minutes')) {
+      <article class="card" id="ctrl-time-input">
+        <div class="card-head">
+          <h2>Time input</h2>
+          <code>&lt;ui-time-input&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-time-input
+            hoursInputId="timeHr"
+            minutesInputId="timeMin"
+            label="Duration (HH:MM)"
+            [(ngModel)]="time"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Duration (24h HH:MM): {{ time || 'Empty' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selection', 'checkbox ui-checkbox check')) {
+      <article class="card" id="ctrl-checkbox">
+        <div class="card-head">
+          <h2>Checkbox</h2>
+          <code>&lt;ui-checkbox&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-checkbox inputId="updates" label="Receive updates" [(ngModel)]="updates" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Checked: {{ updates }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selection', 'slide toggle switch ui-slide-toggle')) {
+      <article class="card" id="ctrl-slide-toggle">
+        <div class="card-head">
+          <h2>Slide toggle</h2>
+          <code>&lt;ui-slide-toggle&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-slide-toggle
+            inputId="notifications"
+            label="Enable notifications"
+            [(ngModel)]="notificationsEnabled"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Enabled: {{ notificationsEnabled }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selection', 'radio button group ui-radio-button')) {
+      <article class="card" id="ctrl-radio-button">
+        <div class="card-head">
+          <h2>Radio button</h2>
+          <code>&lt;ui-radio-button&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-radio-button
+            inputId="priority"
+            label="Priority"
+            [(ngModel)]="priority"
+            [options]="priorities"
+            labelKey="label"
+            valueKey="value"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Selected: {{ priority }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selection', 'segmented control tabs ui-segmented-control')) {
+      <article class="card" id="ctrl-segmented-control">
+        <div class="card-head">
+          <h2>Segmented control</h2>
+          <code>&lt;ui-segmented-control&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-segmented-control [options]="segmentOptions" [(ngModel)]="segment" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Selected: {{ segment }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('selection', 'selection list ui-selection-list')) {
+      <article class="card" id="ctrl-selection-list">
+        <div class="card-head">
+          <h2>Selection list</h2>
+          <code>&lt;ui-selection-list&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-selection-list
+            inputId="features"
+            label="Features"
+            [(ngModel)]="selectedFeatures"
+            [options]="featureOptions"
+            labelKey="name"
+            valueKey="id"
+            [multiple]="true"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">
+            Selected: {{ selectedFeatures.length ? selectedFeatures.join(', ') : 'None' }}
+          </span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('media', 'action menu ui-action-menu dropdown')) {
+      <article class="card" id="ctrl-action-menu">
+        <div class="card-head">
+          <h2>Action menu</h2>
+          <code>&lt;ui-action-menu&gt;</code>
+        </div>
+        <div class="card-body">
+          <button type="button" mat-stroked-button [matMenuTriggerFor]="demoMenu.menuRef">
+            Open action menu
+          </button>
+          <ui-action-menu
+            #demoMenu
+            menuTitle="Quick actions"
+            [menuItems]="menuItems"
+            (menuItemSelected)="lastAction = $event.label || ''"
+          />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Last action: {{ lastAction || 'None' }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('media', 'file upload ui-file-upload attachment')) {
+      <article class="card" id="ctrl-file-upload">
+        <div class="card-head">
+          <h2>File upload</h2>
+          <code>&lt;ui-file-upload&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-file-upload inputId="attachment" label="Attachment" [(ngModel)]="uploadedFiles" />
+        </div>
+        <div class="card-foot">
+          <span class="value-chip">Selected: {{ uploadedFileLabel() }}</span>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('media', 'rich text editor ckeditor ui-rich-text-editor')) {
+      <article class="card wide" id="ctrl-rich-text-editor">
+        <div class="card-head">
+          <h2>Rich text editor</h2>
+          <code>&lt;ui-rich-text-editor&gt;</code>
+        </div>
+        <div class="card-body">
+          <ui-rich-text-editor
+            inputId="richEditor"
+            [(ngModel)]="richContent"
+            (ngModelChange)="draftStatus = ''"
+          />
+          <div class="editor-actions">
+            <button type="button" mat-stroked-button (click)="saveDraft()">Save draft</button>
+            @if (draftStatus) {
+              <span class="draft-status" role="status">{{ draftStatus }}</span>
+            } @else {
+              <span class="draft-status" role="status"></span>
+            }
+          </div>
+        </div>
+      </article>
+    }
+
+    @if (isVisible('media', 'pdf viewer ui-pdf-viewer document')) {
+      <article class="card wide" id="ctrl-pdf-viewer">
+        <div class="card-head">
+          <h2>PDF viewer</h2>
+          <code>&lt;ui-pdf-viewer&gt;</code>
+        </div>
+        <div class="card-body">
+          @if (pdfUrl) {
+            <div class="pdf-toolbar">
+              <button type="button" mat-stroked-button (click)="loadSamplePdf()">
+                Reload sample PDF blob
+              </button>
+            </div>
+            <div class="pdf-preview">
+              <ui-pdf-viewer [pdfUrl]="pdfUrl" title="Sample PDF preview" />
+            </div>
+          } @else {
+            <div class="pdf-empty-state">
+              <svg
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+              <div class="pdf-empty-copy">
+                <strong>No PDF loaded</strong>
+                <span>Generate a local blob URL to preview a sandboxed PDF document.</span>
+              </div>
+              <button type="button" mat-stroked-button (click)="loadSamplePdf()">
+                Load sample PDF blob
+              </button>
+            </div>
+          }
+        </div>
+      </article>
+    }
+  </section>
+
+  <footer class="footer">
+    <span>Angular UI Controls · MIT License</span>
+    <span>Theme: {{ theme }} · 23 standalone controls</span>
+  </footer>
+</main>

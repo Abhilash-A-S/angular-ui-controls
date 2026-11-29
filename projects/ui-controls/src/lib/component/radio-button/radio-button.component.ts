@@ -1,20 +1,33 @@
-import { Component, EventEmitter, Input, Output, Optional, Self, ChangeDetectorRef } from '@angular/core';
-import { MaterialModule } from '../../material.module';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  Optional,
+  Self,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, NgControl } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatRadioChange, MatRadioModule } from '@angular/material/radio';
+import { TranslateModule } from '@ngx-translate/core';
 import {
   RadioButtonFieldInfo,
   RadioButtonInputEvent,
   RadioButtonModelChangeEvent,
-  RadioButtonOption
+  RadioButtonOption,
 } from './radio-button.interface';
-import { BaseControlValueAccessor } from '../base-control-value-accessor.directive';
-import { NgControl } from '@angular/forms';
+import { BaseControlValueAccessor } from 'angular-ui-controls/forms';
 
 @Component({
-  selector: 'ui-radio-button',
+  selector: 'ui-radio-group, ui-radio-button',
   standalone: true,
-  imports: [MaterialModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatRadioModule, TranslateModule],
   templateUrl: './radio-button.component.html',
-  styleUrl: './radio-button.component.scss'
+  styleUrl: './radio-button.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioButtonComponent extends BaseControlValueAccessor<any> {
   /** HTML id attribute for the radio button group */
@@ -71,7 +84,6 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
    */
   @Input() required: boolean = false;
 
-
   /**
    * Consumer-defined field identifier included in event metadata. Existing event payload key names are preserved.
    * @type string | number
@@ -93,7 +105,8 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
    * @remarks Payload shape is unchanged; see the emitting handler for field metadata.
    * @renamedFrom onModelChange
    */
-  @Output() modelChange: EventEmitter<RadioButtonModelChangeEvent> = new EventEmitter<RadioButtonModelChangeEvent>();
+  @Output() modelChange: EventEmitter<RadioButtonModelChangeEvent> =
+    new EventEmitter<RadioButtonModelChangeEvent>();
 
   /**
    * Emits from the existing input/change handler.
@@ -101,82 +114,114 @@ export class RadioButtonComponent extends BaseControlValueAccessor<any> {
    * @remarks Payload shape is unchanged; see the emitting handler for field metadata.
    * @renamedFrom onInputChange
    */
-  @Output() inputChanged: EventEmitter<RadioButtonInputEvent> = new EventEmitter<RadioButtonInputEvent>();
+  @Output() inputChanged: EventEmitter<RadioButtonInputEvent> =
+    new EventEmitter<RadioButtonInputEvent>();
 
-  /** Internal model bound to mat-radio-group */
+  /**
+   * Internal model getter/setter backed by the shared control value.
+   */
+  get modelValue(): any {
+    return this.value;
+  }
+  set modelValue(newValue: any) {
+    if (newValue && this.valueKey) {
+      this.value =
+        newValue != null && typeof newValue === 'object' && this.valueKey in newValue
+          ? newValue[this.valueKey]
+          : newValue;
+    } else {
+      this.value = newValue;
+    }
+  }
+
+  /** @deprecated Use value for direct component access. */
   get inputModelValue(): any {
     return this.value;
   }
-  set inputModelValue(val: any) {
-    this.value = val;
-  }
-
-  /**
-   * Direct binding to the component model, backed by its existing value accessor.
-   */
-  @Input()
-  get modelValue(): any {
-    return this.inputModelValue;
-  }
-  set modelValue(modelvalue: any) {
-    if (modelvalue && this.valueKey) {
-      this.inputModelValue = modelvalue[this.valueKey] || modelvalue;
-    } else {
-      this.inputModelValue = modelvalue;
-    }
+  set inputModelValue(value: any) {
+    this.value = value;
   }
 
   constructor(
     @Optional() @Self() public override ngControl: NgControl,
-    private changeDetectorRef: ChangeDetectorRef
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     super(ngControl, changeDetectorRef);
   }
 
   /**
- * Returns common field information
- * attached to emitted events.
- */
+   * Returns common field information
+   * attached to emitted events.
+   */
   private fieldInfo(): RadioButtonFieldInfo {
     let inputRef: Element | null = null;
     if (this.effectiveId) {
-      inputRef = document.querySelector(`#${this.effectiveId}`);
+      inputRef = typeof document === 'undefined' ? null : document.getElementById(this.effectiveId);
     }
     return {
-      ...inputRef && { inputRef: inputRef },
+      ...(inputRef && { inputRef: inputRef }),
       modelValue: this.getModelValue(),
-      textFieldName: this.fieldName
+      textFieldName: this.fieldName,
     };
   }
 
+  public onGroupChange(event: MatRadioChange): void {
+    this.commitValue(event.value);
+    this.modelValueChange(event.value);
+  }
+
   /**
- * Emits when the selected radio value changes
- * @param modelChange - Updated selected value
- * @returns void (emits modelChange)
- */
+   * Emits when the selected radio value changes
+   * @param modelChange - Updated selected value
+   * @returns void (emits modelChange)
+   */
   public modelValueChange(modelChange: RadioButtonOption): void {
     this.modelChange.emit({
       ...this.fieldInfo(),
       modelChangeEvent: modelChange,
-      index: this.options.findIndex((radioOption) => (this.valueKey ? radioOption[this.valueKey] : radioOption) === this.inputModelValue)
+      index: this.options.findIndex(
+        (radioOption) =>
+          (this.valueKey ? (radioOption as Record<string, any>)[this.valueKey] : radioOption) ===
+          this.value,
+      ),
     });
   }
 
   /**
-  * Emits when a radio input change event occurs
-  * @param changeValue - Input change event
-  * @returns void (emits inputChanged)
-  */
+   * Emits when a radio input change event occurs
+   * @param changeValue - Input change event
+   * @returns void (emits inputChanged)
+   */
   public inputChange(changeValue: Event): void {
     this.inputChanged.emit({
       ...this.fieldInfo(),
-      changeEvent: changeValue
+      changeEvent: changeValue,
     });
   }
+  getOptionValue(option: RadioButtonOption): any {
+    return this.valueKey && typeof option === 'object' && option !== null
+      ? option[this.valueKey]
+      : option;
+  }
+
+  getOptionLabel(option: RadioButtonOption): any {
+    return this.labelKey && typeof option === 'object' && option !== null
+      ? option[this.labelKey]
+      : option;
+  }
+
+  isOptionDisabled(option: RadioButtonOption): boolean {
+    return typeof option === 'object' && option !== null ? Boolean(option['disabled']) : false;
+  }
+
   getModelValue() {
     if (this.valueKey) {
-      this.options.find((radioOption) => radioOption[this.valueKey] === this.inputModelValue)
+      return (
+        this.options.find(
+          (radioOption) => (radioOption as Record<string, any>)[this.valueKey] === this.value,
+        ) ?? this.value
+      );
     }
-    return this.inputModelValue;
+    return this.value;
   }
 }

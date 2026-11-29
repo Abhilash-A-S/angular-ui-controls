@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0-rc.2",
+  "status": "Release candidate",
+  "verified_on": "2026-11-28",
+  "published": false,
+  "checks": {
+    "utility_tests_passed": 5,
+    "component_tests_passed": 34,
+    "original_public_bindings_retained": 475,
+    "library_and_demo_build": "Passed",
+    "browser_workflows": "23 controls in Chromium and Firefox at 1280px and 390px; automated accessibility scan on the tested pages",
+    "editor": "CKEditor GPL configuration, bold formatting, model binding, browser draft save and reload",
+    "fresh_consumer": "Angular 20.3.35, npm strict peer install, production builds; all 23 browser workflows passed in Chromium at both sizes",
+    "publish_dry_run": "Passed"
+  },
+  "bundle_initial_kB": {
+    "previous_eager": 706.41,
+    "current_eager": 617.27,
+    "current_viewport_deferred_select": 558.38,
+    "angular_warning_threshold": 500
+  },
+  "limits": [
+    "Mobile coverage used browser viewports. Manual testing with assistive technology and physical devices remains open.",
+    "The basic forms build excludes CKEditor and date modules. npm installs the required peer dependencies. Both measured configurations still trigger the 500 kB warning.",
+    "No commercial CKEditor key was available for testing.",
+    "Publishing requires an authenticated npm publisher."
+  ],
+  "package_sha256": "0897654e3b8e00d3446ebb995eb89c1544a6db9e157d5f62bb6ea51f417dcb91"
+}
